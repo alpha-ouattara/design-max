@@ -1,0 +1,176 @@
+@layer reset, tokens, base, components, utilities;
+
+@layer tokens {
+  :root {
+    /* =====================================================================
+       TIER 1 : REFERENCE TOKENS (Obsidian Spatial Default + OKLCH)
+       ===================================================================== */
+    --ref-hue-neutral: 255;
+    --ref-hue-accent: 162;
+
+    --ref-dark-04: #07080A;
+    --ref-dark-07: #0A0B0E;
+    --ref-dark-10: #0F1116;
+    --ref-dark-13: #13161D;
+    --ref-dark-17: #1A1E27;
+    --ref-dark-22: #222733;
+
+    --ref-ink-light-96: #F2F4F8;
+    --ref-ink-light-72: #A6AEBC;
+    --ref-ink-light-58: #858E9F;
+
+    --ref-emerald-75: #34D399;
+    --ref-emerald-82: #5EEAD4;
+    --ref-emerald-10: #061B13;
+
+    /* =====================================================================
+       TIER 2 : SYSTEM SEMANTIC TOKENS (5-Step M3 Tonal Surface Hierarchy)
+       ===================================================================== */
+    --bg-canvas: var(--ref-dark-07);
+    --surface-lowest: var(--ref-dark-04);
+    --surface-low: var(--ref-dark-10);
+    --bg-surface: var(--ref-dark-13);
+    --surface-high: var(--ref-dark-17);
+    --surface-highest: var(--ref-dark-22);
+
+    --text-primary: var(--ref-ink-light-96);
+    --text-secondary: var(--ref-ink-light-72);
+    --text-muted: var(--ref-ink-light-58);
+
+    --accent-primary: var(--ref-emerald-75);
+    --accent-hover: var(--ref-emerald-82);
+    --accent-on-primary: var(--ref-emerald-10);
+    --accent-subtle: rgba(52, 211, 153, 0.12);
+    --accent-glow: rgba(52, 211, 153, 0.20);
+
+    /* Data-viz harmonious accessible series */
+    --chart-primary: var(--accent-primary);
+    --chart-secondary: #60A5FA;
+    --chart-tertiary: #FBBF24;
+    --chart-grid: rgba(255, 255, 255, 0.06);
+    --chart-area-top: rgba(52, 211, 153, 0.24);
+    --chart-area-bottom: rgba(52, 211, 153, 0.0);
+
+    /* Status Semantic */
+    --status-success: #34D399;
+    --status-success-bg: rgba(52, 211, 153, 0.12);
+    --status-warning: #FBBF24;
+    --status-warning-bg: rgba(251, 191, 36, 0.13);
+    --status-danger: #F87171;
+    --status-danger-bg: rgba(248, 113, 113, 0.13);
+
+    /* Hairline Borders */
+    --border-subtle: rgba(255, 255, 255, 0.075);
+    --border-strong: rgba(255, 255, 255, 0.16);
+
+    /* Apple HIG 2026 — Liquid Glass (Functional Floating Layer ONLY) */
+    --sys-glass-bg: rgba(15, 18, 25, 0.68);
+    --sys-glass-border: rgba(255, 255, 255, 0.11);
+    --sys-glass-specular: rgba(255, 255, 255, 0.22);
+    --sys-glass-shadow: 0 14px 36px -10px rgba(0, 0, 0, 0.48);
+    --sys-glass-blur: 22px;
+    --sys-scrim: rgba(4, 6, 10, 0.62);
+
+    /* Typography */
+    --font-display: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    /* Concentric Geometry & Spacing */
+    --radius-xs: 6px;
+    --radius-sm: 10px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 9999px;
+
+    /* Locked Z-Index Scale (Zero magic z-index) */
+    --z-base: 1;
+    --z-sticky: 20;
+    --z-glass-nav: 40;
+    --z-drawer: 60;
+    --z-modal: 80;
+    --z-toast: 100;
+
+    /* Google M3 Expressive — Split Spring Physics */
+    --sys-duration-spatial-fast: 320ms;
+    --sys-duration-spatial: 460ms;
+    --sys-ease-spatial-standard: cubic-bezier(0.2, 0, 0, 1);
+    /* Pre-compiled M3 Expressive Spatial Spring (damping ~0.78, stiffness 380) */
+    --sys-ease-spatial-expressive: linear(
+      0, 0.03 3.6%, 0.134 8.2%, 0.283 13.5%, 0.463 19.3%,
+      0.771 29.5%, 1.05 41.3%, 1.125 49%, 1.035 61%, 0.992 74%, 1 100%
+    );
+
+    /* Effects Springs: critically damped (damping = 1.0, ZERO overshoot on alpha/colors) */
+    --sys-duration-effects: 160ms;
+    --sys-ease-effects: cubic-bezier(0.2, 0, 0, 1);
+  }
+
+  /* Perceptually uniform OKLCH progressive enhancement for M3 Tonal Surfaces */
+  @supports (color: oklch(0.5 0.1 200)) {
+    :root {
+      --bg-canvas: oklch(0.148 0.008 var(--ref-hue-neutral));
+      --surface-lowest: oklch(0.118 0.006 var(--ref-hue-neutral));
+      --surface-low: oklch(0.172 0.009 var(--ref-hue-neutral));
+      --bg-surface: oklch(0.198 0.011 var(--ref-hue-neutral));
+      --surface-high: oklch(0.236 0.013 var(--ref-hue-neutral));
+      --surface-highest: oklch(0.278 0.015 var(--ref-hue-neutral));
+    }
+  }
+
+  /* =====================================================================
+     LIGHT THEME OVERRIDE — Architectural Paper (WCAG AA Verified)
+     ===================================================================== */
+  :root[data-theme="light"] {
+    --bg-canvas: #F4F6F9;
+    --surface-lowest: #FFFFFF;
+    --surface-low: #F8FAFC;
+    --bg-surface: #FFFFFF;
+    --surface-high: #EDF1F6;
+    --surface-highest: #E1E7EF;
+
+    --text-primary: #11141A;
+    --text-secondary: #475060;
+    --text-muted: #5F697A;
+
+    --accent-primary: #0B7A58;
+    --accent-hover: #086347;
+    --accent-on-primary: #FFFFFF;
+    --accent-subtle: rgba(11, 122, 88, 0.09);
+    --accent-glow: rgba(11, 122, 88, 0.16);
+
+    --chart-primary: #0B7A58;
+    --chart-secondary: #1D4ED8;
+    --chart-tertiary: #B45309;
+    --chart-grid: rgba(17, 20, 26, 0.07);
+    --chart-area-top: rgba(11, 122, 88, 0.18);
+    --chart-area-bottom: rgba(11, 122, 88, 0.0);
+
+    --status-success: #0B7A58;
+    --status-success-bg: rgba(11, 122, 88, 0.10);
+    --status-warning: #B45309;
+    --status-warning-bg: rgba(180, 83, 9, 0.10);
+    --status-danger: #B91C1C;
+    --status-danger-bg: rgba(185, 28, 28, 0.10);
+
+    --border-subtle: rgba(17, 20, 26, 0.085);
+    --border-strong: rgba(17, 20, 26, 0.18);
+
+    --sys-glass-bg: rgba(255, 255, 255, 0.74);
+    --sys-glass-border: rgba(17, 20, 26, 0.09);
+    --sys-glass-specular: rgba(255, 255, 255, 0.85);
+    --sys-glass-shadow: 0 12px 32px -10px rgba(17, 20, 26, 0.10);
+    --sys-scrim: rgba(15, 20, 28, 0.36);
+  }
+
+  @supports (color: oklch(0.5 0.1 200)) {
+    :root[data-theme="light"] {
+      --bg-canvas: oklch(0.968 0.005 var(--ref-hue-neutral));
+      --surface-lowest: oklch(0.998 0.001 var(--ref-hue-neutral));
+      --surface-low: oklch(0.982 0.003 var(--ref-hue-neutral));
+      --bg-surface: oklch(1 0 0);
+      --surface-high: oklch(0.952 0.007 var(--ref-hue-neutral));
+      --surface-highest: oklch(0.922 0.010 var(--ref-hue-neutral));
+    }
+  }
+}

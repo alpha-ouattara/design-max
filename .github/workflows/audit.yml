@@ -1,0 +1,31 @@
+name: Design Max — Zero-Regression Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  guardians:
+    name: Run Python Guardians & Demo Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Syntax check all zero-dependency Python scripts
+        run: python -m py_compile skills/design-max/scripts/*.py
+
+      - name: Guardian 1 — Audit Tokens, OKLCH & WCAG AA
+        run: python skills/design-max/scripts/audit_tokens.py examples/vespera-dashboard/design-lock.json
+
+      - name: Guardian 2 — Verify Anti-Regression & Baseline Lock
+        run: >
+          python skills/design-max/scripts/check_regression.py examples/vespera-dashboard
+          --lock examples/vespera-dashboard/design-lock.json
+          --verify examples/vespera-dashboard/.design-baseline.json

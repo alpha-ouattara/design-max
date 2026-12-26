@@ -1,0 +1,57 @@
+{
+  "schema_version": "2.1",
+  "project": "Vespera Treasury — Executive Financial Command Center",
+  "archetype": "Obsidian Spatial + Swiss Precision",
+  "paradigm_2026": "apple-liquid-glass + google-m3-expressive",
+  "colors": {
+    "bg_canvas": "#0A0B0E",
+    "surface_lowest": "#07080A",
+    "surface_low": "#0F1116",
+    "bg_surface": "#13161D",
+    "surface_high": "#1A1E27",
+    "surface_highest": "#222733",
+    "text_primary": "#F2F4F8",
+    "text_secondary": "#A6AEBC",
+    "text_muted": "#858E9F",
+    "accent_primary": "#34D399",
+    "accent_on_primary": "#061B13",
+    "status_success": "#34D399",
+    "status_warning": "#FBBF24",
+    "status_danger": "#F87171"
+  },
+  "typography": {
+    "display": "Space Grotesk",
+    "body": "Plus Jakarta Sans",
+    "mono": "JetBrains Mono",
+    "scale_px": {
+      "display": 42,
+      "h1": 26,
+      "h2": 18,
+      "h3": 15,
+      "body": 14,
+      "small": 12
+    }
+  },
+  "geometry": {
+    "spacing_base_px": 4,
+    "radii_px": [0, 6, 10, 14, 20, 9999],
+    "corner_shape": "squircle",
+    "concentric_nesting": true,
+    "max_glass_layers_per_view": 1
+  },
+  "motion": {
+    "scheme": "expressive-hybrid",
+    "signature": "depth on primary business view switches (Position, Comptes, Runway, À valider)",
+    "support_motions": ["mk-stagger (4 KPIs <400ms)", "mk-press (160ms tactile)", "mk-lines (view headline)"],
+    "forbid_transition_all": true,
+    "require_reduced_motion": true,
+    "require_reduced_transparency": true
+  },
+  "ux_laws_applied": [
+    "Hick + Von Restorff (1 primary CTA isolated in floating bar)",
+    "Zeigarnik + Goal-Gradient (daily reconciliation progress meter)",
+    "Postel (accent/space/currency tolerant search filter)",
+    "Tesler (pre-filled SEPA transfer with auto dual-sign threshold)",
+    "Doherty + Flow (instant optimistic approval with Undo + 1-4/K shortcuts)"
+  ]
+}

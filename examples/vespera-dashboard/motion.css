@@ -1,0 +1,72 @@
+/* Design Max — motion kit */
+:root {
+  --mk-fast: 160ms;
+  --mk-exit: 260ms;
+  --mk-enter: 460ms;
+  --mk-hero: 750ms;
+  --mk-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mk-in: cubic-bezier(0.5, 0, 0.75, 0);
+  --mk-emph: cubic-bezier(0.76, 0, 0.18, 1);
+}
+
+/* Métamorphose : durée des éléments partagés */
+::view-transition-group(*) { animation-duration: var(--mk-hero); animation-timing-function: var(--mk-emph); }
+
+/* Iris et Rideau : les deux images restent opaques, la nouvelle se découvre */
+html[data-vt="iris"]::view-transition-old(root),
+html[data-vt="curtain"]::view-transition-old(root),
+html[data-vt="iris"]::view-transition-new(root),
+html[data-vt="curtain"]::view-transition-new(root) { mix-blend-mode: normal; }
+
+html[data-vt="iris"]::view-transition-old(root) { animation: mk-hold var(--mk-hero) both; }
+html[data-vt="iris"]::view-transition-new(root) { animation: mk-iris var(--mk-hero) var(--mk-emph) both; }
+
+html[data-vt="curtain"]::view-transition-old(root) { animation: mk-drift var(--mk-hero) var(--mk-emph) both; }
+html[data-vt="curtain"]::view-transition-new(root) { animation: mk-curtain var(--mk-hero) var(--mk-emph) both; }
+
+html[data-vt="depth"]::view-transition-old(root) { animation: mk-recede var(--mk-exit) var(--mk-in) both; }
+html[data-vt="depth"]::view-transition-new(root) { animation: mk-rise var(--mk-enter) var(--mk-out) 120ms both; }
+
+@keyframes mk-hold { to { opacity: 1; } }
+@keyframes mk-iris {
+  from { clip-path: circle(0 at var(--mk-x, 50%) var(--mk-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--mk-x, 50%) var(--mk-y, 50%)); }
+}
+@keyframes mk-curtain {
+  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
+  to { clip-path: polygon(-30% 0, 100% 0, 100% 100%, 0 100%); }
+}
+@keyframes mk-drift { to { transform: translateX(-12%); opacity: 0.45; } }
+@keyframes mk-recede { to { transform: scale(0.92); opacity: 0; } }
+@keyframes mk-rise { from { transform: translateY(8vh) scale(1.02); opacity: 0; } }
+
+/* Titre masqué : <h1 class="mk-lines"><span><span>Ligne</span></span></h1> */
+.mk-lines > span { display: block; overflow: clip; padding-block: 0.06em; }
+.mk-lines > span > span { display: block; animation: mk-line var(--mk-hero) var(--mk-out) both; }
+.mk-lines > span:nth-child(2) > span { animation-delay: 90ms; }
+.mk-lines > span:nth-child(3) > span { animation-delay: 180ms; }
+@keyframes mk-line { from { transform: translateY(115%) rotate(3deg); } }
+
+/* Entrée échelonnée : style="--i:0" sur chaque enfant */
+.mk-stagger > * { animation: mk-up var(--mk-enter) var(--mk-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
+@keyframes mk-up { from { opacity: 0; transform: translateY(24px); } }
+
+/* Retour au toucher */
+.mk-press { transition: transform var(--mk-fast) var(--mk-out); }
+.mk-press:active { transform: scale(0.97); }
+
+/* Fenêtre au défilement : amélioration progressive, visible sans support */
+@supports (animation-timeline: view()) {
+  .mk-expand {
+    animation: mk-expand linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 45%;
+  }
+}
+@keyframes mk-expand { from { clip-path: inset(12% 18% round 32px); } to { clip-path: inset(0 round 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-lines > span > span, .mk-stagger > *, .mk-expand { animation: none; }
+  .mk-press { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
+}
