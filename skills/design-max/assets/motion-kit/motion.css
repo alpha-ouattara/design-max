@@ -7,6 +7,22 @@
   --mk-out: cubic-bezier(0.16, 1, 0.3, 1);
   --mk-in: cubic-bezier(0.5, 0, 0.75, 0);
   --mk-emph: cubic-bezier(0.76, 0, 0.18, 1);
+  /* Ressorts : repli cubic-bezier, puis linear() si le navigateur le comprend */
+  --mk-dur-snap: 280ms; --mk-spring-snap: var(--mk-out);
+  --mk-dur-soft: 450ms; --mk-spring-soft: var(--mk-out);
+  --mk-dur-bouncy: 500ms; --mk-spring-bouncy: var(--mk-out);
+}
+
+/* Générés par scripts/spring.py */
+@supports (animation-timing-function: linear(0, 0.5, 1)) {
+:root {
+  --mk-dur-snap: 378ms;
+  --mk-spring-snap: linear(0, 0.0195, 0.0681, 0.134, 0.2086, 0.2864, 0.3633, 0.4369, 0.5057, 0.5687, 0.6256, 0.6766, 0.7218, 0.7615, 0.7961, 0.8263, 0.8524, 0.8748, 0.8941, 0.9105, 0.9246, 0.9365, 0.9467, 0.9552, 0.9625, 0.9686, 0.9737, 0.9781, 0.9817, 0.9847, 0.9873, 0.9894, 0.9912, 0.9927, 0.9939, 0.995, 0.9958, 0.9965, 0.9971, 0.9976, 1);
+  --mk-dur-soft: 554ms;
+  --mk-spring-soft: linear(0, 0.0167, 0.0596, 0.1199, 0.1906, 0.2665, 0.3437, 0.4193, 0.4915, 0.5589, 0.6208, 0.6768, 0.7269, 0.7712, 0.8099, 0.8435, 0.8723, 0.8968, 0.9176, 0.9349, 0.9493, 0.9612, 0.9708, 0.9786, 0.9848, 0.9897, 0.9936, 0.9965, 0.9987, 1.0003, 1.0014, 1.0021, 1.0026, 1.0029, 1.003, 1.0029, 1.0028, 1.0026, 1.0024, 1.0022, 1);
+  --mk-dur-bouncy: 764ms;
+  --mk-spring-bouncy: linear(0, 0.0258, 0.092, 0.1843, 0.2907, 0.4022, 0.5119, 0.6149, 0.7081, 0.7896, 0.8586, 0.9154, 0.9605, 0.995, 1.0201, 1.0372, 1.0478, 1.053, 1.0542, 1.0525, 1.0486, 1.0435, 1.0376, 1.0316, 1.0256, 1.0201, 1.0151, 1.0108, 1.0072, 1.0042, 1.0018, 1, 0.9987, 0.9979, 0.9973, 0.9971, 0.9971, 0.9972, 0.9974, 0.9977, 1);
+}
 }
 
 /* Métamorphose : durée des éléments partagés */
@@ -65,8 +81,60 @@ html[data-vt="depth"]::view-transition-new(root) { animation: mk-rise var(--mk-e
 }
 @keyframes mk-expand { from { clip-path: inset(12% 18% round 32px); } to { clip-path: inset(0 round 0); } }
 
+/* Voile (créé par motion.js) : régler --mk-veil sur la couleur d'accent du projet */
+.mk-veil { position: fixed; inset: 0; z-index: 90; pointer-events: none; background: var(--mk-veil, CanvasText); }
+
+/* Lames : la nouvelle vue se découvre par bandes */
+@property --mk-p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+html[data-vt="slats"]::view-transition-old(root) { animation: mk-hold var(--mk-hero) both; mix-blend-mode: normal; }
+html[data-vt="slats"]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  mask-image: repeating-linear-gradient(105deg, black 0 var(--mk-p), transparent var(--mk-p) 12.5%);
+  animation: mk-slats var(--mk-hero) var(--mk-emph) both;
+}
+@keyframes mk-slats { from { --mk-p: 0%; } to { --mk-p: 12.6%; } }
+
+/* Glissement directionnel : avancer / revenir */
+html[data-vt="forward"]::view-transition-old(root) { animation: mk-leave-left var(--mk-enter) var(--mk-out) both; }
+html[data-vt="forward"]::view-transition-new(root) { animation: mk-from-right var(--mk-enter) var(--mk-out) both; }
+html[data-vt="back"]::view-transition-old(root) { animation: mk-leave-right var(--mk-enter) var(--mk-out) both; }
+html[data-vt="back"]::view-transition-new(root) { animation: mk-from-left var(--mk-enter) var(--mk-out) both; }
+@keyframes mk-leave-left { to { transform: translateX(-18%); opacity: 0; } }
+@keyframes mk-from-right { from { transform: translateX(18%); opacity: 0; } }
+@keyframes mk-leave-right { to { transform: translateX(18%); opacity: 0; } }
+@keyframes mk-from-left { from { transform: translateX(-18%); opacity: 0; } }
+
+/* Texte découpé par motion.js */
+.mk-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.mk-word { display: inline-block; overflow: clip; vertical-align: top; padding: 0.06em 0.04em; margin: -0.06em -0.04em; }
+.mk-unit { display: inline-block; }
+
+/* Avant révélation (classe posée uniquement par motion.js) */
+.mk-wait { opacity: 0; }
+@media print { .mk-wait { opacity: 1; } }
+
+/* Pointeur */
+.mk-magnetic { translate: var(--mk-dx, 0) var(--mk-dy, 0); transition: translate var(--mk-dur-soft) var(--mk-spring-soft); }
+.mk-tilt { transform: perspective(900px) rotateX(var(--mk-rx, 0deg)) rotateY(var(--mk-ry, 0deg)); transition: transform var(--mk-dur-soft) var(--mk-spring-soft); }
+.mk-spot { position: relative; isolation: isolate; }
+.mk-spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(240px circle at var(--mk-mx, 50%) var(--mk-my, 50%), color-mix(in srgb, currentColor 16%, transparent), transparent 70%);
+  transition: opacity var(--mk-fast) linear;
+}
+.mk-spot:hover::after { opacity: 1; }
+
+/* Tracé SVG : <path pathLength="1" class="mk-draw"> */
+.mk-draw { stroke-dasharray: 1; }
+.mk-draw.mk-go { animation: mk-draw 1100ms var(--mk-emph) both; }
+@keyframes mk-draw { from { stroke-dashoffset: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
   .mk-lines > span > span, .mk-stagger > *, .mk-expand { animation: none; }
-  .mk-press { transition: none; }
+  .mk-press, .mk-magnetic, .mk-tilt, .mk-spot::after { transition: none; }
+  .mk-magnetic { translate: none; }
+  .mk-tilt { transform: none; }
+  .mk-draw.mk-go { animation: none; }
+  .mk-wait { opacity: 1; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
 }

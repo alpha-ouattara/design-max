@@ -19,7 +19,13 @@ jobs:
           python-version: "3.12"
 
       - name: Syntax check all zero-dependency Python scripts
-        run: python -m py_compile skills/design-max/scripts/*.py
+        run: python -m py_compile skills/design-max/scripts/*.py skills/design-max/scripts/_catalog/*.py
+
+      - name: Smoke test BM25 Catalog Engine (Design System, Domain, Stack)
+        run: |
+          python skills/design-max/scripts/search_catalog.py "SaaS analytics dashboard" --design-system --density 8 -p "SmokeCheck"
+          python skills/design-max/scripts/search_catalog.py "trend comparison KPI" --domain chart -n 2
+          python skills/design-max/scripts/search_catalog.py "responsive layout" --stack html-tailwind -n 2
 
       - name: Guardian 1 — Audit Tokens, OKLCH & WCAG AA
         run: python skills/design-max/scripts/audit_tokens.py examples/vespera-dashboard/design-lock.json

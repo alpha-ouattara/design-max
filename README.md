@@ -8,15 +8,17 @@
 
 <br/><br/>
 
-![Version](https://img.shields.io/badge/version-2.1.0-0B0D11?style=flat-square&labelColor=181E2B&color=2563EB)
+![Version](https://img.shields.io/badge/version-2.3.0-0B0D11?style=flat-square&labelColor=181E2B&color=2563EB)
 ![License](https://img.shields.io/badge/license-MIT-0B0D11?style=flat-square&labelColor=181E2B&color=0F766E)
-![Auditors](https://img.shields.io/badge/gardiens_python-4_·_0_dépendance-0B0D11?style=flat-square&labelColor=181E2B&color=059669)
+![Auditors](https://img.shields.io/badge/scripts_python-7_·_0_dépendance-0B0D11?style=flat-square&labelColor=181E2B&color=059669)
+![Catalogs](https://img.shields.io/badge/catalogues-194_secteurs_·_23_stacks-0B0D11?style=flat-square&labelColor=181E2B&color=0D9488)
 ![Standards](https://img.shields.io/badge/standards-Apple_HIG_26_·_Material_3_OKLCH-0B0D11?style=flat-square&labelColor=181E2B&color=334155)
 ![Agents](https://img.shields.io/badge/agents-Antigravity_·_Claude_Code_·_Cursor_·_Codex-0B0D11?style=flat-square&labelColor=181E2B&color=1E293B)
 
 <p>
   <a href="#pourquoi-design-max"><strong>Pourquoi Design Max</strong></a> ·
   <a href="#architecture-zéro-régression"><strong>Zéro-Régression</strong></a> ·
+  <a href="#catalogues-dintelligence-uiux-bm25"><strong>Catalogues UI/UX</strong></a> ·
   <a href="#démo-incluse--vespera-treasury"><strong>Démo Live</strong></a> ·
   <a href="#les-3-gardiens-automatisés"><strong>3 Gardiens Python</strong></a> ·
   <a href="#motion-kit-règle-1--3"><strong>Motion Kit</strong></a> ·
@@ -29,7 +31,7 @@
 
 **Design Max** transforme un agent de code IA en **Directeur Artistique senior et Principal Design Engineer**.
 
-Au lieu de générer des interfaces génériques qui se dégradent dès la deuxième itération, Design Max impose un **contrat de tokens immuable (`design-lock.json`)**, des standards optiques 2026 (**Apple HIG 26 Liquid Glass & Concentricité**, **Google Material 3 Expressive OKLCH & Spatial/Effects Springs**), un **Motion Kit clé en main**, **30 lois UX actionnables**, et **4 scripts d'audit Python sans aucune dépendance externe** qui bloquent toute livraison sous **90/100**.
+Au lieu de générer des interfaces génériques qui se dégradent dès la deuxième itération, Design Max impose un **contrat de tokens immuable (`design-lock.json`)**, des standards optiques 2026 (**Apple HIG 26 Liquid Glass & Concentricité**, **Google Material 3 Expressive OKLCH & Spatial/Effects Springs**), un **moteur BM25 local de catalogues UI/UX** (194 profils sectoriels, 80 styles, 74 paires typographiques, 25 graphes, 141 guidelines UX, 23 stacks), un **Motion Kit clé en main**, **30 lois UX actionnables**, et **5 scripts Python sans aucune dépendance externe** qui bloquent toute livraison sous **90/100**.
 
 ---
 
@@ -64,6 +66,29 @@ Design Max s'adapte automatiquement à l'ampleur de la tâche grâce à **deux p
    Établit une **Fiche DA Express**, verrouille les tokens 3-tiers dans `design-lock.json`, charge uniquement le guide du support visé (*Progressive Disclosure*), puis valide le livrable via les 3 Gardiens et une inspection visuelle réelle (`1440×900` + `390×844` ou PNG de chaque slide).
 2. **Parcours Chirurgical** *(ajout d'une section, retouche UI, nouvelle slide, composant isolé)* :
    Lit d'abord `design-lock.json`, applique un **patch minimaliste** sans toucher aux zones saines, et prouve l'absence de dérive via `check_regression.py --verify`.
+
+---
+
+## Catalogues d'Intelligence UI/UX (BM25)
+
+Design Max v2.2 embarque **12 catalogues curatés + 23 guides de stacks** dans [`skills/design-max/data/`](./skills/design-max/data/) (adaptés du projet MIT [`ui-ux-pro-max-skill`](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill), voir [`THIRD_PARTY_NOTICES.md`](./skills/design-max/data/THIRD_PARTY_NOTICES.md)), interrogeables hors ligne via [`search_catalog.py`](./skills/design-max/scripts/search_catalog.py) :
+
+- **194 profils produit & règles sectorielles** (`products.csv`, `ui-reasoning.csv`, `colors.csv`) — palettes, priorités de style et anti-patterns par industrie.
+- **80 styles UI (51 actifs)** avec compatibilité RTL (`--rtl=full|partial|caveats`) + **74 paires typographiques** (`styles.csv`, `typography.csv`).
+- **25 types de graphiques** avec risques a11y, seuils de volume et fallbacks clavier (`charts.csv`) + **141 guidelines UX** (`ux-guidelines.csv`) + **34 landing patterns** + **105 icônes Phosphor** + **20 presets motion**.
+- **23 stacks techniques** (`data/stacks/*.csv`) : `react`, `nextjs`, `html-tailwind`, `shadcn`, `vue`, `nuxtjs`, `nuxt-ui`, `svelte`, `astro`, `angular`, `laravel`, `threejs`, `swiftui`, `react-native`, `flutter`, `jetpack-compose`, `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`.
+
+```bash
+# Générer une direction sectorielle avant de poser design-lock.json
+python skills/design-max/scripts/search_catalog.py "SaaS treasury dashboard" --design-system --density 8 --motion 5 -p "Vespera"
+
+# Requêtes ciblées par domaine ou stack
+python skills/design-max/scripts/search_catalog.py "trend comparison KPI" --domain chart -n 4
+python skills/design-max/scripts/search_catalog.py "error summary validation" --domain ux -n 4
+python skills/design-max/scripts/search_catalog.py "responsive layout card table" --stack html-tailwind -n 4
+```
+
+> Les résultats du catalogue servent d'accélérateur métier en étape 1 ; les **10 Lois de Design Max** et les **3 Gardiens Zéro-Régression** restent toujours arbitres finaux.
 
 ---
 
@@ -211,11 +236,23 @@ Design Max choisit **1 archétype dominant** ancré dans le secteur réel du pro
 | [`ux-laws.md`](./skills/design-max/references/ux-laws.md) | 30 lois UX (Hick, Fitts, Jakob, proximité), formulaires et audit d'ergonomie |
 | [`figma.md`](./skills/design-max/references/figma.md) | Variables Figma, composants et passage propre au code |
 | [`anti-patterns-and-audit.md`](./skills/design-max/references/anti-patterns-and-audit.md) | 16 péchés *Anti-AI-Slop* et grille d'évaluation `/100` (seuil 90/100) |
+| [`design-catalogs.md`](./skills/design-max/references/design-catalogs.md) | Mode d'emploi des catalogues BM25 (`search_catalog.py`, 194 secteurs, 23 stacks) |
 | [`design-tokens-starter.md`](./skills/design-max/references/design-tokens-starter.md) | Templates Tokens 3-Tiers OKLCH, CSS `@layer`, `design-lock.json` et PPTX |
 
 </details>
 
 ---
+
+## Motion design
+
+Une transition signature par projet, conçue avant d'être codée, puis contrôlée image par image.
+
+```bash
+python skills/design-max/scripts/spring.py --duration 0.5 --bounce 0.2
+python skills/design-max/scripts/capture_motion.py page.html --click "#bouton"   # Playwright + Pillow
+```
+
+La vitrine est dans `skills/design-max/assets/motion-kit/demo.html`.
 
 ## Installation
 
@@ -263,14 +300,17 @@ design-max/
 │       └── audit.yml                  # CI GitHub Actions (exécute les gardiens à chaque push/PR)
 ├── skills/
 │   └── design-max/                    # Standard Agent Skills (compatible npx skills add)
-│       ├── SKILL.md                   # Cœur v2.1 : Read-Before-Edit, 10 lois & Gate
+│       ├── SKILL.md                   # Cœur v2.2 : Read-Before-Edit, 10 lois, Catalogues & Gate
 │       ├── assets/motion-kit/         # motion.css, motion.js, demo.html
-│       ├── references/                # 12 guides spécialisés (Progressive Disclosure)
-│       └── scripts/                   # 4 auditeurs Python stdlib (0 dépendance)
+│       ├── data/                      # 12 catalogues UI/UX + 23 stacks CSV (MIT, UI UX Pro Max)
+│       ├── references/                # 13 guides spécialisés (Progressive Disclosure)
+│       └── scripts/                   # 5 scripts Python stdlib (0 dépendance)
 │           ├── audit_tokens.py
 │           ├── check_regression.py
 │           ├── audit_pptx.py
-│           └── add_pptx_transitions.py
+│           ├── add_pptx_transitions.py
+│           ├── search_catalog.py      # Moteur BM25 + générateur sectoriel
+│           └── _catalog/              # Modules internes BM25 & raisonnement
 ├── examples/
 │   └── vespera-dashboard/             # Démo complète « Vespera Treasury » auditée PASS
 │       ├── index.html · styles.css · tokens.css · app.js · motion.css · motion.js
@@ -291,5 +331,5 @@ design-max/
 ---
 
 <div align="center">
-  <sub>Conçu et audité selon les principes de <strong>Design Max v2.1</strong> · <a href="./CHANGELOG.md">Changelog</a> · <a href="./CONTRIBUTING.md">Contribuer</a> · <a href="./LICENSE">Licence MIT</a></sub>
+  <sub>Conçu et audité selon les principes de <strong>Design Max v2.3</strong> · <a href="./CHANGELOG.md">Changelog</a> · <a href="./CONTRIBUTING.md">Contribuer</a> · <a href="./LICENSE">Licence MIT</a></sub>
 </div>

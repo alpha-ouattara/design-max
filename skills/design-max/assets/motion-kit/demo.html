@@ -3,185 +3,194 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Design Max — transitions signature</title>
+<title>Design Max — Motion</title>
+<link rel="stylesheet" href="motion.css">
 <style>
-:root { --bg:#0e0e10; --ink:#f3efe7; --accent:#ff5a36; --on:#14100e; --card:#1b1b1f; }
-:root[data-theme="light"] { --bg:#f3efe7; --ink:#14100e; --card:#e6e0d4; }
-/* Design Max — motion kit */
-:root {
-  --mk-fast: 160ms;
-  --mk-exit: 260ms;
-  --mk-enter: 460ms;
-  --mk-hero: 750ms;
-  --mk-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --mk-in: cubic-bezier(0.5, 0, 0.75, 0);
-  --mk-emph: cubic-bezier(0.76, 0, 0.18, 1);
-}
-
-/* Métamorphose : durée des éléments partagés */
-::view-transition-group(*) { animation-duration: var(--mk-hero); animation-timing-function: var(--mk-emph); }
-
-/* Iris et Rideau : les deux images restent opaques, la nouvelle se découvre */
-html[data-vt="iris"]::view-transition-old(root),
-html[data-vt="curtain"]::view-transition-old(root),
-html[data-vt="iris"]::view-transition-new(root),
-html[data-vt="curtain"]::view-transition-new(root) { mix-blend-mode: normal; }
-
-html[data-vt="iris"]::view-transition-old(root) { animation: mk-hold var(--mk-hero) both; }
-html[data-vt="iris"]::view-transition-new(root) { animation: mk-iris var(--mk-hero) var(--mk-emph) both; }
-
-html[data-vt="curtain"]::view-transition-old(root) { animation: mk-drift var(--mk-hero) var(--mk-emph) both; }
-html[data-vt="curtain"]::view-transition-new(root) { animation: mk-curtain var(--mk-hero) var(--mk-emph) both; }
-
-html[data-vt="depth"]::view-transition-old(root) { animation: mk-recede var(--mk-exit) var(--mk-in) both; }
-html[data-vt="depth"]::view-transition-new(root) { animation: mk-rise var(--mk-enter) var(--mk-out) 120ms both; }
-
-@keyframes mk-hold { to { opacity: 1; } }
-@keyframes mk-iris {
-  from { clip-path: circle(0 at var(--mk-x, 50%) var(--mk-y, 50%)); }
-  to { clip-path: circle(150vmax at var(--mk-x, 50%) var(--mk-y, 50%)); }
-}
-@keyframes mk-curtain {
-  from { clip-path: polygon(100% 0, 100% 0, 100% 100%, 100% 100%); }
-  to { clip-path: polygon(-30% 0, 100% 0, 100% 100%, 0 100%); }
-}
-@keyframes mk-drift { to { transform: translateX(-12%); opacity: 0.45; } }
-@keyframes mk-recede { to { transform: scale(0.92); opacity: 0; } }
-@keyframes mk-rise { from { transform: translateY(8vh) scale(1.02); opacity: 0; } }
-
-/* Titre masqué : <h1 class="mk-lines"><span><span>Ligne</span></span></h1> */
-.mk-lines > span { display: block; overflow: clip; padding-block: 0.06em; }
-.mk-lines > span > span { display: block; animation: mk-line var(--mk-hero) var(--mk-out) both; }
-.mk-lines > span:nth-child(2) > span { animation-delay: 90ms; }
-.mk-lines > span:nth-child(3) > span { animation-delay: 180ms; }
-@keyframes mk-line { from { transform: translateY(115%) rotate(3deg); } }
-
-/* Entrée échelonnée : style="--i:0" sur chaque enfant */
-.mk-stagger > * { animation: mk-up var(--mk-enter) var(--mk-out) both; animation-delay: calc(var(--i, 0) * 60ms); }
-@keyframes mk-up { from { opacity: 0; transform: translateY(24px); } }
-
-/* Retour au toucher */
-.mk-press { transition: transform var(--mk-fast) var(--mk-out); }
-.mk-press:active { transform: scale(0.97); }
-
-/* Fenêtre au défilement : amélioration progressive, visible sans support */
-@supports (animation-timeline: view()) {
-  .mk-expand {
-    animation: mk-expand linear both;
-    animation-timeline: view();
-    animation-range: entry 10% cover 45%;
-  }
-}
-@keyframes mk-expand { from { clip-path: inset(12% 18% round 32px); } to { clip-path: inset(0 round 0); } }
-
-@media (prefers-reduced-motion: reduce) {
-  .mk-lines > span > span, .mk-stagger > *, .mk-expand { animation: none; }
-  .mk-press { transition: none; }
-  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none; }
-}
-
+:root { --bg:#100f14; --ink:#f4f0e8; --card:#1d1b24; --hot:#ff6a3d; --cool:#8fe3c0; --on:#15120f; --accent:var(--hot); }
+:root[data-theme="light"] { --bg:#f4f0e8; --ink:#15120f; --card:#e7e1d5; }
+:root[data-chapter="2"] { --accent:var(--cool); --bg:#0f342b; --card:#184538; }
+:root[data-chapter="2"][data-theme="light"] { --bg:#d8f1e6; --card:#c2e3d5; }
+:root { --mk-veil:var(--accent); }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--ink); font-family:"Segoe UI",system-ui,sans-serif; }
-nav { display:flex; flex-wrap:wrap; gap:8px; padding:20px; }
-button { font:inherit; color:inherit; background:var(--card); border:0; border-radius:99px; padding:12px 18px; cursor:pointer; }
+body { margin:0; background:var(--bg); color:var(--ink); font:1.05rem/1.5 "Segoe UI",system-ui,sans-serif; }
+header { position:sticky; top:0; z-index:5; display:flex; flex-wrap:wrap; gap:8px; padding:14px clamp(16px,5vw,72px); background:var(--bg); }
+button { font:inherit; color:inherit; background:var(--card); border:0; border-radius:99px; padding:11px 18px; cursor:pointer; }
 button:focus-visible { outline:3px solid var(--accent); outline-offset:3px; }
-main { min-height:80vh; padding:20px clamp(20px,6vw,90px); }
-h1 { font:400 clamp(3rem,10vw,8rem)/.98 Georgia,serif; letter-spacing:-.04em; margin:.2em 0 .5em; }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; }
-.tile { height:240px; border-radius:20px; text-align:left; display:flex; align-items:end; font:italic 2rem Georgia,serif; }
-.hero { height:60vh; border-radius:28px; background:var(--accent); color:var(--on); display:flex; align-items:end; padding:32px; font:italic clamp(2.5rem,7vw,5rem) Georgia,serif; }
-.band { height:80vh; background:var(--accent); color:var(--on); display:grid; place-items:center; font:italic clamp(2rem,7vw,5rem) Georgia,serif; margin-top:30vh; }
+section { padding:8vh clamp(16px,5vw,72px); scroll-margin-top:80px; }
+h1,h2 { font-family:Georgia,serif; font-weight:400; letter-spacing:-.035em; line-height:1.02; margin:0 0 .5em; }
+h1 { font-size:clamp(3.2rem,11vw,9.5rem); max-width:9ch; }
+h2 { font-size:clamp(2.2rem,5vw,4.2rem); }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.cta { background:var(--accent); color:var(--on); }
+.line { display:block; width:min(560px,80%); height:60px; fill:none; stroke:var(--accent); stroke-width:4; stroke-linecap:round; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+.tile { height:230px; border-radius:22px; display:flex; align-items:end; text-align:left; font:italic 2rem Georgia,serif; }
+.tile[hidden] { display:none; }
+.detail { min-height:62vh; border-radius:30px; background:var(--accent); color:var(--on); display:flex; flex-direction:column; justify-content:end; align-items:start; padding:clamp(20px,5vw,56px); font:italic clamp(3rem,9vw,7rem)/1 Georgia,serif; }
+.detail button { background:var(--bg); color:var(--ink); font:1rem "Segoe UI",system-ui,sans-serif; margin-top:24px; }
+.stats { display:flex; flex-wrap:wrap; gap:clamp(24px,8vw,120px); }
+.stats b { display:block; font:400 clamp(3rem,8vw,6.5rem)/1 Georgia,serif; font-variant-numeric:tabular-nums; }
+.scene { height:300vh; padding:0; }
+.stage { position:sticky; top:0; height:100vh; display:grid; place-items:center; overflow:clip; }
+.shape { position:absolute; width:min(56vmin,460px); aspect-ratio:1; background:var(--accent); rotate:calc(var(--mk-progress,0) * 135deg); scale:calc(.45 + var(--mk-progress,0) * 2.4); border-radius:calc(50% - var(--mk-progress,0) * 50%); }
+.words { position:relative; display:grid; text-align:center; font:italic clamp(2.4rem,8vw,6rem) Georgia,serif; color:var(--ink); }
+.words span { grid-area:1/1; justify-self:center; background:var(--bg); border-radius:99px; padding:.1em .5em .2em; opacity:clamp(0, 1 - max(calc(var(--mk-progress,0) - var(--to)), calc(var(--from) - var(--mk-progress,0))) * 12, 1); translate:0 calc((var(--from) + var(--to) - 2 * var(--mk-progress,0)) * 60px); }
+.pad { height:220px; display:grid; place-items:center; border:2px dashed var(--card); border-radius:26px; }
+.puck { width:120px; height:120px; border-radius:30px; background:var(--accent); color:var(--on); touch-action:none; cursor:grab; }
+@media (prefers-reduced-motion: reduce) {
+  .scene { height:auto; }
+  .stage { position:static; height:auto; padding:8vh 0; }
+  .shape { display:none; }
+  .words span { grid-area:auto; opacity:1; translate:none; }
+}
 </style>
 </head>
 <body>
-<nav>
+<header>
+  <button class="mk-press" data-go="veil">Voile</button>
   <button class="mk-press" data-go="curtain">Rideau</button>
+  <button class="mk-press" data-go="slats">Lames</button>
   <button class="mk-press" data-go="depth">Profondeur</button>
+  <button class="mk-press" data-go="forward">Avant</button>
+  <button class="mk-press" data-go="back">Retour</button>
   <button class="mk-press" data-go="iris">Iris (thème)</button>
-</nav>
-<main id="view"></main>
-<div class="band mk-expand">Faites défiler jusqu’ici</div>
-<div style="height:40vh"></div>
+</header>
+<main>
+  <section>
+    <h1 id="title" data-mk-split="chars">Tout se transforme.</h1>
+    <svg class="line" viewBox="0 0 560 60" aria-hidden="true"><path class="mk-draw" pathLength="1" d="M4 40 C90 4 150 60 240 32 S420 6 556 26"/></svg>
+    <p>Chaque bouton du haut change de chapitre avec une transition différente.</p>
+    <span class="mk-magnetic" style="display:inline-block"><button class="cta mk-press" data-jump>Voir les projets</button></span>
+  </section>
+  <section id="work">
+    <h2 data-mk-split="words">Des cartes qui deviennent des pages</h2>
+    <div id="catalogue">
+      <div class="row" style="margin-bottom:18px">
+        <button data-filter="all" aria-pressed="true">Tout</button>
+        <button data-filter="lieu" aria-pressed="false">Lieux</button>
+        <button data-filter="objet" aria-pressed="false">Objets</button>
+        <button data-shuffle>Mélanger</button>
+      </div>
+      <div class="grid" id="grid">
+        <button class="tile mk-spot mk-tilt" data-mk-reveal data-key="a" data-kind="lieu">Atelier</button>
+        <button class="tile mk-spot mk-tilt" data-mk-reveal data-key="b" data-kind="objet">Lampe</button>
+        <button class="tile mk-spot mk-tilt" data-mk-reveal data-key="c" data-kind="lieu">Verrière</button>
+        <button class="tile mk-spot mk-tilt" data-mk-reveal data-key="d" data-kind="objet">Fauteuil</button>
+      </div>
+    </div>
+    <div id="detail"></div>
+  </section>
+  <section>
+    <p>Chiffres d’exemple</p>
+    <div class="stats">
+      <div><b data-mk-count="128">128</b>projets</div>
+      <div><b data-mk-count="14">14</b>métiers</div>
+      <div><b data-mk-count="9">9</b>pays</div>
+    </div>
+  </section>
+  <section class="scene" data-mk-scroll>
+    <div class="stage">
+      <div class="shape" aria-hidden="true"></div>
+      <p class="words">
+        <span style="--from:0; --to:.25">Une forme.</span>
+        <span style="--from:.4; --to:.6">Qui grandit.</span>
+        <span style="--from:.75; --to:1">Puis devient le décor.</span>
+      </p>
+    </div>
+  </section>
+  <section>
+    <h2 data-mk-split="words">Lancez-le, il revient</h2>
+    <div class="pad"><button class="puck" aria-label="Bloc à déplacer : glisser, ou flèches gauche et droite">Glisser</button></div>
+  </section>
+</main>
+<script src="motion.js"></script>
 <script>
-/* Design Max — motion kit (View Transitions avec repli immédiat) */
-window.DMotion = (() => {
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let run = 0;
+const root = document.documentElement;
+DMotion.mount();
 
-  function transition(update, { type = 'depth', event } = {}) {
-    const root = document.documentElement;
-    if (!document.startViewTransition || reduce.matches) {
-      update();
-      return Promise.resolve();
-    }
-    if (event) {
-      // Au clavier, clientX/Y valent 0 : partir du centre de l'élément.
-      const box = event.currentTarget?.getBoundingClientRect?.();
-      const x = event.clientX || (box ? box.left + box.width / 2 : innerWidth / 2);
-      const y = event.clientY || (box ? box.top + box.height / 2 : innerHeight / 2);
-      root.style.setProperty('--mk-x', `${x}px`);
-      root.style.setProperty('--mk-y', `${y}px`);
-    }
-    const id = ++run;
-    root.dataset.vt = type;
-    const vt = document.startViewTransition(update);
-    vt.ready.catch(() => {}); // transition interrompue par la suivante
-    return vt.finished.finally(() => {
-      if (id === run) delete root.dataset.vt;
-    });
-  }
-
-  return { transition };
-})();
-
-const view = document.getElementById('view');
-const names = ['Atelier', 'Matière', 'Lumière'];
-let page = 0, open = null;
-
-function list() {
-  const title = page ? ['Chaque passage', 'raconte.'] : ['Cliquez une carte.', 'Elle devient la page.'];
-  view.innerHTML = `<h1 class="mk-lines">${title.map(t => `<span><span>${t}</span></span>`).join('')}</h1>
-    <div class="grid mk-stagger">${names.map((n, i) =>
-    `<button class="tile mk-press" style="--i:${i}" data-card="${i}">${n}</button>`).join('')}</div>`;
-}
-
-view.addEventListener('click', e => {
-  const card = e.target.closest('[data-card]');
-  if (card) {
-    open = +card.dataset.card;
-    card.style.viewTransitionName = 'hero';
-    DMotion.transition(() => {
-      view.innerHTML = `<div class="hero" style="view-transition-name:hero">${names[open]}</div>
-        <p><button class="mk-press" data-back>Retour</button></p>`;
-      view.querySelector('[data-back]').focus({ preventScroll: true });
-    }, { type: 'morph' });
-  } else if (e.target.closest('[data-back]')) {
-    let target;
-    DMotion.transition(() => {
-      list();
-      target = view.querySelector(`[data-card="${open}"]`);
-      view.querySelector('.grid').classList.remove('mk-stagger');
-      target.style.viewTransitionName = 'hero';
-      target.focus({ preventScroll: true });
-    }, { type: 'morph' }).then(() => target && (target.style.viewTransitionName = ''));
-  }
-});
-
-document.querySelector('nav').addEventListener('click', event => {
-  const button = event.target.closest('[data-go]');
+const titles = { 1: 'Tout se transforme.', 2: 'Rien ne se téléporte.' };
+document.querySelector('header').addEventListener('click', (e) => {
+  const button = e.target.closest('[data-go]');
   if (!button) return;
   const type = button.dataset.go;
-  if (type === 'iris') {
-    const root = document.documentElement;
-    const { clientX, clientY } = event;
-    DMotion.transition(() => {
+  const event = { clientX: e.clientX, clientY: e.clientY, currentTarget: button };
+  DMotion.transition(() => {
+    if (type === 'iris') {
       root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
-    }, { type, event: { clientX, clientY, currentTarget: button } });
-  } else {
-    DMotion.transition(() => { page = 1 - page; list(); }, { type });
+      return;
+    }
+    const next = root.dataset.chapter === '2' ? 1 : 2;
+    root.dataset.chapter = next;
+    const title = document.getElementById('title');
+    delete title.dataset.mkSplit;
+    title.textContent = titles[next];
+    DMotion.split(title, { by: 'chars' });
+    scrollTo({ top: 0, behavior: 'instant' });
+  }, { type, event });
+});
+
+document.querySelector('[data-jump]').addEventListener('click', () =>
+  document.getElementById('work').scrollIntoView({ behavior: DMotion.reduced() ? 'auto' : 'smooth' }));
+
+const grid = document.getElementById('grid');
+const catalogue = document.getElementById('catalogue');
+const detail = document.getElementById('detail');
+catalogue.addEventListener('click', (e) => {
+  const filter = e.target.closest('[data-filter]');
+  const tile = e.target.closest('.tile');
+  if (filter) {
+    catalogue.querySelectorAll('[data-filter]').forEach((b) => b.setAttribute('aria-pressed', b === filter));
+    DMotion.flip(grid, () => [...grid.children].forEach((t) => {
+      t.hidden = filter.dataset.filter !== 'all' && t.dataset.kind !== filter.dataset.filter;
+    }));
+  } else if (e.target.closest('[data-shuffle]')) {
+    DMotion.flip(grid, () => grid.append(...[...grid.children].slice(1), grid.firstElementChild));
+  } else if (tile) {
+    DMotion.morph(tile, () => {
+      catalogue.hidden = true;
+      detail.innerHTML = '<div class="detail"><span></span><button class="mk-press">Fermer</button></div>';
+      detail.querySelector('span').textContent = tile.textContent;
+      const hero = detail.firstElementChild;
+      hero.scrollIntoView({ block: 'center', behavior: 'instant' });
+      const close = hero.querySelector('button');
+      close.focus({ preventScroll: true });
+      close.onclick = () => DMotion.morph(hero, () => {
+        detail.replaceChildren();
+        catalogue.hidden = false;
+        tile.scrollIntoView({ block: 'center', behavior: 'instant' });
+        tile.focus({ preventScroll: true });
+        return tile;
+      });
+      return hero;
+    });
   }
 });
-list();
+
+const puck = document.querySelector('.puck');
+const spring = DMotion.follow((x) => { puck.style.translate = `${x}px 0`; }, { stiffness: 190, damping: 14 });
+let grab = null, x = 0;
+puck.addEventListener('pointerdown', (e) => {
+  spring.stop();
+  x = parseFloat(puck.style.translate) || 0;
+  grab = { start: e.clientX - x, last: e.clientX, time: e.timeStamp, speed: 0 };
+  puck.setPointerCapture(e.pointerId);
+});
+puck.addEventListener('pointermove', (e) => {
+  if (!grab) return;
+  x = e.clientX - grab.start;
+  grab.speed = (e.clientX - grab.last) / Math.max(e.timeStamp - grab.time, 1) * 1000;
+  grab.last = e.clientX; grab.time = e.timeStamp;
+  spring.jump(x);
+});
+const release = () => { if (!grab) return; spring.jump(x, grab.speed); grab = null; spring.set(0); };
+puck.addEventListener('pointerup', release);
+puck.addEventListener('pointercancel', release);
+puck.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  spring.jump(e.key === 'ArrowLeft' ? -140 : 140);
+  spring.set(0);
+});
 </script>
 </body>
 </html>
