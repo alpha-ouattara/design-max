@@ -1,0 +1,8 @@
+{
+  "name": "design-max",
+  "owner": { "name": "alpha-ouattara" },
+  "description": "Le skill Design Max.",
+  "plugins": [
+    { "name": "design-max", "source": "./", "description": "Direction artistique, UI/UX, présentations et motion design." }
+  ]
+}
