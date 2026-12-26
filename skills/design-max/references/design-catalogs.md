@@ -1,6 +1,6 @@
 # Catalogues d'Intelligence UI/UX & Recherche BM25 (`search_catalog.py`)
 
-Design Max v2.2 intègre une base de connaissances locale **100 % hors ligne et sans dépendance Python** (issue et adaptée du projet MIT *UI UX Pro Max*), interrogeable via [`scripts/search_catalog.py`](../scripts/search_catalog.py).
+Design Max v2.4 intègre une base de connaissances locale **100 % hors ligne et sans dépendance Python** (adaptée des projets MIT *UI UX Pro Max* et *Ant Design v6*), interrogeable via [`scripts/search_catalog.py`](../scripts/search_catalog.py).
 
 > **Règle d'arbitrage Design Max :** Les catalogues fournissent des **recommandations métier et techniques d'entrée** (secteurs, paires typographiques, graphiques, stacks, guidelines UX). Les **10 Lois Universelles de Design Max** (5 surfaces tonales OKLCH monotones, contrastes WCAG AA, interdiction du violet AI-Slop / `transition: all` / *Glass-on-Glass*, concentricité et `design-lock.json`) ont **toujours priorité**.
 
@@ -13,18 +13,18 @@ Design Max v2.2 intègre une base de connaissances locale **100 % hors ligne et 
 | **Produits & Secteurs** | `data/products.csv` | 194 catégories | Identifier les conventions métier (Fintech, Santé, SaaS, Industriel, Luxe…) |
 | **Règles de Raisonnement** | `data/ui-reasoning.csv` | 194 profils | Priorités de style, ambiance couleur/typo et **anti-patterns sectoriels** |
 | **Palettes Sectorielles** | `data/colors.csv` | 194 palettes | Bases chromatiques à convertir en 5 paliers tonals OKLCH + `design-lock.json` |
-| **Styles UI** | `data/styles.csv` | 80 styles (51 actifs) | Taxonomie complète + compatibilité RTL (`full`, `partial`, `caveats`) |
+| **Styles UI** | `data/styles.csv` | 90 styles (52 actifs) | Taxonomie complète (dont `Ant Design Enterprise`) + compatibilité RTL (`full`, `partial`, `caveats`) |
 | **Paires Typographiques** | `data/typography.csv` | 74 paires | Duos Display/Body curatés avec imports Google Fonts & Tailwind |
 | **Data Visualization** | `data/charts.csv` | 25 types de graphiques | Choix du graphe, seuils de volume, risques a11y, fallbacks clavier/tableau |
-| **Guidelines UX** | `data/ux-guidelines.csv` | 141 règles | Erreurs formulaires, texte résilient, chips/badges, cartes web, IME, focus |
+| **Guidelines UX** | `data/ux-guidelines.csv` | 156 règles | Erreurs formulaires, seuils enterprise, masquage PII, feedback gradué, microcopy, focus |
 | **Landing Patterns** | `data/landing.csv` | 34 structures | Architecture de sections, placement CTA et logique de conversion |
 | **Icônes Phosphor** | `data/icons.csv` | 105 mappings | Icônes recommandées + sémantique `aria-hidden` vs labels accessibles |
 | **Motion Presets** | `data/motion.csv` | 20 presets | Exemples d'animation classés par intensité *(à adapter aux Spatial/Effects Springs)* |
 | **Performance React / App** | `data/react-performance.csv` · `data/app-interface.csv` | 2 guides | Optimisation React/Next.js et règles mobile/natif (safe areas, touch targets) |
-| **Stacks Techniques** | `data/stacks/*.csv` | **23 stacks** | Bonnes pratiques versionnées par framework (Web, Mobile, Desktop) |
+| **Stacks Techniques** | `data/stacks/*.csv` | **24 stacks** | Bonnes pratiques versionnées par framework (Web dont `antd` v6, Mobile, Desktop) |
 
-### 23 Stacks supportées (`--stack`)
-- **Web :** `react`, `nextjs`, `html-tailwind`, `shadcn`, `vue`, `nuxtjs`, `nuxt-ui`, `svelte`, `astro`, `angular`, `laravel`, `threejs`
+### 24 Stacks supportées (`--stack`)
+- **Web :** `react`, `nextjs`, `html-tailwind`, `shadcn`, `antd`, `vue`, `nuxtjs`, `nuxt-ui`, `svelte`, `astro`, `angular`, `laravel`, `threejs`
 - **Mobile :** `swiftui`, `react-native`, `flutter`, `jetpack-compose`
 - **Desktop :** `javafx`, `wpf`, `winui`, `avalonia`, `uno`, `uwp`, `pyside6-qss`
 
@@ -72,6 +72,7 @@ python scripts/search_catalog.py "dashboard" --domain style --rtl=full
 ### C. Bonnes pratiques par stack (`--stack`)
 ```powershell
 python scripts/search_catalog.py "form validation" --stack react -n 4
+python scripts/search_catalog.py "tailwind layer zeroRuntime theme" --stack antd -n 4
 python scripts/search_catalog.py "responsive layout card table" --stack html-tailwind -n 4
 python scripts/search_catalog.py "accessibility navigation" --stack swiftui -n 4
 ```

@@ -25,7 +25,10 @@ jobs:
         run: |
           python skills/design-max/scripts/search_catalog.py "SaaS analytics dashboard" --design-system --density 8 -p "SmokeCheck"
           python skills/design-max/scripts/search_catalog.py "trend comparison KPI" --domain chart -n 2
+          python skills/design-max/scripts/search_catalog.py "ant design enterprise" --domain style -n 2
+          python skills/design-max/scripts/search_catalog.py "sensitive data redaction" --domain ux -n 2
           python skills/design-max/scripts/search_catalog.py "responsive layout" --stack html-tailwind -n 2
+          python skills/design-max/scripts/search_catalog.py "zeroRuntime tailwind layer" --stack antd -n 3
 
       - name: Guardian 1 — Audit Tokens, OKLCH & WCAG AA
         run: python skills/design-max/scripts/audit_tokens.py examples/vespera-dashboard/design-lock.json

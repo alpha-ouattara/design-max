@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Design Max v2.2 — BM25 Design Intelligence Catalog Search (zero dependencies).
+Design Max v2.4 — BM25 Design Intelligence Catalog Search (zero dependencies).
 
-Adapted from UI UX Pro Max (MIT License, Next Level Builder).
+Adapted from UI UX Pro Max (MIT License, Next Level Builder) and enriched with
+Ant Design v6 enterprise data (MIT License, Ant UED).
 Queries 12 curated UI/UX catalogs (194 product profiles & reasoning rules, 194 palettes,
-80 styles, 74 font pairings, 25 chart types, 141 UX guidelines, 34 landing patterns,
-105 Phosphor icons, 20 motion presets, React performance, app interface) + 23 tech stacks.
+90 styles, 74 font pairings, 25 chart types, 156 UX guidelines, 34 landing patterns,
+105 Phosphor icons, 20 motion presets, React performance, app interface) + 24 tech stacks.
 
 Usage:
   python scripts/search_catalog.py "<query>" [--domain <domain>] [--max-results 3]
@@ -154,7 +155,7 @@ def validate_args(parser, args):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Design Max v2.2 — BM25 Design Intelligence Catalog Search"
+        description="Design Max v2.4 — BM25 Design Intelligence Catalog Search"
     )
     parser.add_argument("query", help="Search query")
     parser.add_argument("--domain", "-d", choices=list(CSV_CONFIG.keys()), help="Search domain")

@@ -13,7 +13,7 @@ Inclut :
 - **Échelle `z-index` verrouillée** et helper de **concentricité**
 
 ```css
-@layer reset, tokens, base, components, utilities;
+@layer reset, theme, base, antd, tokens, components, utilities;
 
 @layer tokens {
   :root {
@@ -104,6 +104,25 @@ Inclut :
     /* Effects Springs : amortissement critique (damping = 1.0, ZÉRO overshoot) */
     --sys-duration-effects: 160ms;
     --sys-ease-effects: cubic-bezier(0.2, 0, 0, 1);
+
+    /* Dérivation Densité (inspiration Ant Design Seed -> Map : sizeUnit=4, sizeStep=4) */
+    --ref-size-unit: 4px;
+    --sys-space-xs: calc(var(--ref-size-unit) * 2);   /* 8px */
+    --sys-space-sm: calc(var(--ref-size-unit) * 3);   /* 12px */
+    --sys-space-md: calc(var(--ref-size-unit) * 4);   /* 16px */
+    --sys-space-lg: calc(var(--ref-size-unit) * 6);   /* 24px */
+    --sys-space-xl: calc(var(--ref-size-unit) * 8);   /* 32px */
+    --sys-control-height: 36px;
+  }
+
+  /* Mode Densité Compact (consoles B2B / back-offices — équivalent compactAlgorithm) */
+  :root[data-density="compact"] {
+    --sys-space-xs: calc(var(--ref-size-unit) * 1);   /* 4px */
+    --sys-space-sm: calc(var(--ref-size-unit) * 2);   /* 8px */
+    --sys-space-md: calc(var(--ref-size-unit) * 3);   /* 12px */
+    --sys-space-lg: calc(var(--ref-size-unit) * 4);   /* 16px */
+    --sys-space-xl: calc(var(--ref-size-unit) * 6);   /* 24px */
+    --sys-control-height: 28px;
   }
 
   /* Amélioration progressive OKLCH perceptuelle (navigateurs modernes) */

@@ -2,6 +2,15 @@
 
 Toutes les évolutions notables de **Design Max** sont documentées dans ce fichier (format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)).
 
+## [2.4.0] — 2026-12-26
+
+### Intelligence Enterprise & Ant Design v6
+- **Nouvelle stack `antd` (`data/stacks/antd.csv`, 24e stack supportée)** : 54 règles vérifiées sur **Ant Design v6.7.5** (licence MIT, voir `data/THIRD_PARTY_NOTICES.md`) — architecture Seed/Map/Alias, algorithmes `darkAlgorithm`/`compactAlgorithm`, garde-fou WCAG AA sur `#1677FF`, modèle de surfaces 3 couches, props sémantiques `styles`/`classNames`, compatibilité `@layer antd` + Tailwind CSS v4 + `zeroRuntime`, SSR Next.js App/Pages Router, `App.useApp()` vs méthodes statiques, migrations v6 (`variant`, `Space.Compact`, `items`, `size="medium"`, `orientation`, `destroyOnHidden`, `mask`) et `@ant-design/cli`.
+- **Nouveau style `Ant Design Enterprise` (`data/styles.csv` #91)** : système console/back-office haute densité (`ant-design-enterprise`, `rtl_level: full`).
+- **+15 guidelines UX Enterprise universelles (`data/ux-guidelines.csv` #142–156)** : bouton primaire unique, `Switch` immédiat vs `Checkbox` soumis, seuil `Radio` (2–5) vs `Select` (>5), seuils d'édition de collections (`≤3` / `2–5` / `6–8` / `>8`), groupement Paramètres (`<7` / `7–15` / `>15`), hiérarchie de surfaces 3 couches, texte neutre alpha, formatage/cellule vide `--`, horodatage gradué, masquage PII, matrice d'escalade du feedback, 3 types d'états vides, sobriété page Résultat, hygiène microcopy et lisibilité tableaux sans zebra striping.
+- **Nouveau guide `references/enterprise-ui-patterns.md`** + enrichissement de `references/apps-and-dashboards.md` et `references/design-tokens-starter.md` (mode densité `[data-density="compact"]`, formules de dérivation `genFontSizes`/`genRadius`/`genSizeMapToken` et ordre `@layer` compatible `antd`/Tailwind v4).
+- **CI (`audit.yml`)** : smoke tests BM25 étendus à `--stack antd`, `--domain style` et `--domain ux`.
+
 ## [2.3.0] — 2026-12-26
 
 ### Motion design

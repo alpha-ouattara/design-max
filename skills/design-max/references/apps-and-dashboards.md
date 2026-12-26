@@ -1,6 +1,8 @@
 # Applications, SaaS, Mobile UI & Dashboards
 
-Guide spécialisé pour concevoir des interfaces produit haute densité, claires, rapides et tactiles (esprit Linear, Stripe, Raycast, Apple HIG).
+Guide spécialisé pour concevoir des interfaces produit haute densité, claires, rapides et tactiles (esprit Linear, Stripe, Raycast, Apple HIG & Ant Design Enterprise).
+
+> **Consoles B2B & back-offices complexes (formulaires multi-sections, algorithmes de tokens, grille 24 col, masquage PII, stack `antd`) :** complète ce guide avec [references/enterprise-ui-patterns.md](./enterprise-ui-patterns.md).
 
 ---
 
@@ -65,15 +67,21 @@ Une app de niveau studio ne conçoit pas seulement le "happy path". Prévois sys
 
 ## 5. Formulaires, Tableaux & Micro-Interactions
 
-- **Formulaires** :
-  - Labels **toujours visibles au-dessus du champ** (jamais remplacés uniquement par un placeholder).
+- **Formulaires & Contrôles de saisie** :
+  - **1 colonne verticale par défaut** (seuls des champs courts étroitement liés partagent une ligne) ; labels **toujours visibles au-dessus du champ** (jamais remplacés par un placeholder redondant).
   - Largeur du champ proportionnelle au contenu attendu (un code postal ne fait pas 600px de large).
-  - Validation inline au blur ou à la soumission, messages d'erreur précis sous le champ concerné.
-  - Bouton primaire aligné logiquement, état `loading` pendant l'envoi pour éviter les doubles clics.
-- **Tableaux de données** :
-  - Texte aligné à gauche, **nombres et montants alignés à droite** (`tabular-nums`).
-  - En-têtes discrets (`11–12px`, `font-weight: 500`, `text-secondary`, sticky si scrollable).
-  - Hover léger sur les lignes, actions secondaires révélées proprement ou regroupées en menu `⋯`.
-- **Feedback utilisateur** :
-  - Toasts discrets (bas-droite ou haut-centre, durée 3–5s, bouton *Annuler* pour les actions destructives).
-  - Modales réservées aux décisions critiques ou créations focalisées ; préférer les **drawers / slide-overs** pour éditer les détails d'un élément sans perdre le contexte de la liste.
+  - **Sémantique des sélecteurs** : `Radio` pour **2 à 5** options visibles, `Select` au-delà de **5** options ; `Switch` réservé aux changements à **effet immédiat** (jamais couplé à un bouton *Enregistrer*), `Checkbox` pour les formulaires soumis ; associer `InputNumber` à `Slider` si une valeur exacte est attendue.
+  - **Seuils d'édition & paramètres** : listes éditables (`≤3` champs inline, `2–5` tableau éditable, `6–8` panneaux repliables, `>8` Drawer) ; paramètres (`<7` plat, `7–15` sections titrées, `>15` onglets, **1 seul mode** effet immédiat OU soumission par page).
+  - Validation inline au blur ou à la soumission, messages d'erreur précis sous le champ concerné, effacés dès correction.
+  - **Maximum 1 bouton `primary` par groupe de décision**, libellé par un verbe d'action concret, état `loading` pendant l'envoi pour éviter les doubles clics.
+- **Tableaux de données & Formatage** :
+  - Texte aligné à gauche, **nombres et montants alignés à droite** (`tabular-nums`, séparateurs de milliers, unités en minuscules).
+  - En-têtes discrets (`11–12px` ou `14px/600` en console dense, sticky si scrollable), **pas de zebra striping bruyant par défaut** (survol léger de ligne + filets fins).
+  - Cellules sans donnée affichées `--` ou `-` (jamais vides), colonnes date/statut/actions en `white-space: nowrap`, actions par lot ancrées en bas de page.
+  - Horodatage gradué (`<1m` → `<1h` → `<24h` → `MM-DD HH:MM` → `YYYY-MM-DD HH:MM`) et **masquage PII** (`***` ou partiel + *Afficher*) sur données sensibles.
+- **Escalade du Feedback utilisateur** :
+  - **Toast / Message global** : confirmations légères non bloquantes (3–5s, bouton *Annuler* pour actions réversibles).
+  - **Alert inline** : erreurs critiques sur place (persistant, ne disparaît jamais sur timer).
+  - **Notification** : résultats de tâches de fond ou demandes d'action différées.
+  - **Drawer / Slide-over** : édition de détails ou formulaires `>8` champs sans perdre le contexte de liste.
+  - **Modale / Page Résultat** : réservées aux décisions destructives/critiques ou fins de flux lourds (**max 2 actions** sur page Résultat).

@@ -10,11 +10,11 @@ description: >-
   dashboard, PowerPoint, slides, présentation, pitch deck, rapport PDF, email, bannière ou identité,
   ainsi que pour toute demande d'animation, de motion design ou de transition, un audit UX ou un travail Figma.
 metadata:
-  version: "2.3.0"
-  scope: "web, apps, dashboards, presentations, documents, marketing, catalogs, zero-regression"
+  version: "2.4.0"
+  scope: "web, apps, dashboards, enterprise, presentations, documents, marketing, catalogs, zero-regression"
 ---
 
-# Design Max v2.3 — Direction Artistique 2026, Catalogues UI/UX & Ingénierie Zéro-Régression
+# Design Max v2.4 — Direction Artistique 2026, Patterns Enterprise, Catalogues UI/UX & Ingénierie Zéro-Régression
 
 Tu agis comme un **Directeur Artistique senior et Principal Design Engineer**. Chaque livrable produit ou modifié sous ce skill doit allier la rigueur optique d'**Apple 2026 (HIG 26 / Liquid Glass / Concentricité)**, la richesse systémique de **Google 2026 (Material 3 Expressive / Surfaces Tonales OKLCH / Physique des Ressorts)** et une **discipline d'ingénierie Zéro-Régression** qui empêche toute dégradation au fil des itérations.
 
@@ -62,6 +62,7 @@ Tu agis comme un **Directeur Artistique senior et Principal Design Engineer**. C
 | **Direction Artistique, 7 Archétypes, Couleurs & Typographie** | [references/creative-direction.md](./references/creative-direction.md) |
 | **Sites web, landing pages, portfolios, vitrines** | [references/web-and-landing.md](./references/web-and-landing.md) |
 | **Applications web/mobile, SaaS, dashboards, data-viz** | [references/apps-and-dashboards.md](./references/apps-and-dashboards.md) |
+| **Consoles Enterprise, back-offices denses, algorithmes tokens & stack `antd` v6** | [references/enterprise-ui-patterns.md](./references/enterprise-ui-patterns.md) |
 | **PowerPoint (.pptx), Google Slides, pitch decks** | [references/presentations-and-decks.md](./references/presentations-and-decks.md) |
 | **Documents PDF, rapports exécutifs, one-pagers, emails, social/OG** | [references/docs-and-marketing.md](./references/docs-and-marketing.md) |
 | **Animations, transitions, motion design** *(web, app, PPTX : toujours)* | [references/motion-transitions.md](./references/motion-transitions.md) |
@@ -70,7 +71,7 @@ Tu agis comme un **Directeur Artistique senior et Principal Design Engineer**. C
 | **Lois UX, parcours, formulaires, audit d'ergonomie** | [references/ux-laws.md](./references/ux-laws.md) |
 | **Figma : variables, composants, passage au code** | [references/figma.md](./references/figma.md) |
 | **Catalogue Anti-AI-Slop & Grille d'Audit `/100`** | [references/anti-patterns-and-audit.md](./references/anti-patterns-and-audit.md) |
-| **Catalogues UI/UX & Recherche BM25** *(194 profils sectoriels, 80 styles, 74 typos, 25 graphes, 141 UX, 23 stacks)* | [references/design-catalogs.md](./references/design-catalogs.md) |
+| **Catalogues UI/UX & Recherche BM25** *(194 profils sectoriels, 90 styles, 74 typos, 25 graphes, 156 UX, 24 stacks dont `antd`)* | [references/design-catalogs.md](./references/design-catalogs.md) |
 | **Templates Tokens 3-Tiers OKLCH, CSS `@layer`, `design-lock.json` & PPTX** | [references/design-tokens-starter.md](./references/design-tokens-starter.md) |
 
 > **Synergie Motion :** Design Max couvre la chorégraphie lui-même. Si un skill `motion-design` est aussi disponible, il peut le compléter, sans déroger à la séparation **Spatial** / **Effects**.

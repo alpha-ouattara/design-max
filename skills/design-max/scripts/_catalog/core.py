@@ -104,6 +104,7 @@ STACK_CONFIG = {
     "nuxt-ui":          {"file": "stacks/nuxt-ui.csv"},
     "html-tailwind":    {"file": "stacks/html-tailwind.csv"},
     "shadcn":           {"file": "stacks/shadcn.csv"},
+    "antd":             {"file": "stacks/antd.csv"},
     "jetpack-compose":  {"file": "stacks/jetpack-compose.csv"},
     "threejs":          {"file": "stacks/threejs.csv"},
     "angular":          {"file": "stacks/angular.csv"},
@@ -136,6 +137,7 @@ WEB_STACK_CURRENT_MAJORS = {
     "html-tailwind": 4,
     "nuxtjs": 4,
     "nuxt-ui": 4,
+    "antd": 6,
 }
 WEB_STACKS = frozenset(WEB_STACK_CURRENT_MAJORS) | {"shadcn"}
 
@@ -162,6 +164,7 @@ STACK_CURRENT_APPLICABILITY = {
     "angular": "angular 22.x",
     "html-tailwind": "html-tailwind 4.3",
     "shadcn": "shadcn cli 4",
+    "antd": "antd 6.7.x",
     "nuxtjs": "nuxtjs 4.5",
     "nuxt-ui": "nuxt-ui 4.13.3",
     "react-native": "react-native 0.86.x",
@@ -189,6 +192,7 @@ _STACK_QUERY_NAMES = {
     "html-tailwind": r"tailwind(?:\s*css)?",
     "nuxtjs": r"nuxt(?:\.js|js)?",
     "nuxt-ui": r"nuxt\s*ui",
+    "antd": r"ant(?:d|\s*design)",
     "react-native": r"react[\s-]*native",
     "flutter": r"flutter",
     "swiftui": r"(?:ios|swiftui\s+ios)",
