@@ -1,28 +1,35 @@
 #!/usr/bin/env python3
 """
-Design Max v2.0 — Token, OKLCH, Tonal Surface & Contrast Auditor (zero dependencies).
+Design Max v2.5 — Strict Token, Schema, OKLCH & Contrast Auditor (zero dependencies).
 
-Validates a JSON (design-lock.json / design-tokens.json) or CSS tokens file:
-  1. Parses both #HEX and CSS oklch(L C H) colors + resolves local var(--*) references.
-  2. WCAG 2.1 contrast ratios (AA >= 4.5:1 body text, >= 3.0:1 large/UI).
-  3. Google M3 5-Step Tonal Surface Container monotonicity:
-     (surface_lowest -> surface_low -> bg_surface -> surface_high -> surface_highest).
-  4. Apple Concentricity & Typography scale checks (Display / Body >= 2.25x).
-  5. Anti-AI-Slop palette checks.
+Validates a design-lock.json (against schemas/design-lock.schema.json) or a CSS tokens file:
+  1. Strict schema validation for JSON lockfiles (required keys, types, unknown key rejection
+     with helpful alias hints so typos never silently skip checks).
+  2. Parses #HEX and CSS oklch(L C H) colors + resolves local var(--*) references.
+  3. WCAG 2.1 AA contrast ratios (>= 4.5:1 body text, >= 3.0:1 UI/accent).
+  4. Tonal surface monotonicity (surface_lowest -> surface_low -> surface_high -> surface_highest).
+  5. Typography scale (Display / Body >= 2.25x, body >= 12px) and ordered radii.
+  6. NEVER validates empty: 0 executed/passed checks -> UNVERIFIED (exit code 2), never APPROVED.
+
+Exit codes:
+  0 = APPROVED (at least one mandatory check passed, 0 failures)
+  1 = BLOCKED  (schema violation, contrast failure, or tonal inversion)
+  2 = UNVERIFIED / ERROR (file missing, unreadable, or 0 checks executed)
 
 Usage:
-  python audit_tokens.py path/to/design-lock.json
-  python audit_tokens.py path/to/tokens.css
+  python audit_tokens.py path/to/design-lock.json [--json]
+  python audit_tokens.py path/to/tokens.css [--json]
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import re
 import sys
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 
 HEX_RE = re.compile(r"^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
@@ -35,6 +42,75 @@ CSS_VAR_RE = re.compile(r"--([a-zA-Z0-9_-]+)\s*:\s*([^;]+);")
 
 SLOP_ACCENTS = {"#6366f1", "#8b5cf6", "#7c3aed", "#a855f7"}
 SLOP_DARK_BGS = {"#0f172a", "#020617", "#111827"}
+
+SCHEMA_VERSIONS = {"2.0", "2.1", "2.5", "3.0"}
+ALLOWED_TOP_KEYS = {
+    "$schema",
+    "schema_version",
+    "project",
+    "deliverable_type",
+    "direction_chosen",
+    "archetype",
+    "paradigm_2026",
+    "colors",
+    "typography",
+    "geometry",
+    "motion",
+    "ux_laws_applied",
+}
+REQUIRED_TOP_KEYS = ("schema_version", "project", "colors", "typography", "geometry", "motion")
+
+REQUIRED_COLOR_KEYS = (
+    "bg_canvas",
+    "bg_surface",
+    "text_primary",
+    "text_secondary",
+    "accent_primary",
+    "accent_on_primary",
+)
+ALLOWED_COLOR_KEYS = {
+    "bg_canvas",
+    "surface_lowest",
+    "surface_low",
+    "bg_surface",
+    "surface_high",
+    "surface_highest",
+    "bg_dark",
+    "text_primary",
+    "text_secondary",
+    "text_muted",
+    "text_on_dark",
+    "accent_primary",
+    "accent_hover",
+    "accent_on_primary",
+    "border_subtle",
+    "border_strong",
+    "status_success",
+    "status_warning",
+    "status_danger",
+    "status_info",
+}
+COLOR_ALIAS_HINTS = {
+    "background": "bg_canvas",
+    "canvas": "bg_canvas",
+    "bg": "bg_canvas",
+    "surface": "bg_surface",
+    "card": "bg_surface",
+    "foreground": "text_primary",
+    "ink": "text_primary",
+    "text": "text_primary",
+    "muted": "text_muted",
+    "primary": "accent_primary",
+    "accent": "accent_primary",
+    "on_primary": "accent_on_primary",
+    "on_accent": "accent_on_primary",
+    "border": "border_subtle",
+    "success": "status_success",
+    "warning": "status_warning",
+    "danger": "status_danger",
+    "error": "status_danger",
+}
+ALLOWED_SCALE_KEYS = {"display", "h1", "h2", "h3", "body", "small", "caption"}
 
 
 def clamp01(x: float) -> float:
@@ -67,9 +143,12 @@ def oklch_to_rgb(l_val: float, c_val: float, h_deg: float) -> Tuple[int, int, in
     return to_srgb(r_lin), to_srgb(g_lin), to_srgb(b_lin)
 
 
+def normalize_key(key: str) -> str:
+    return key.strip().lower().replace("-", "_")
+
+
 def parse_color(value: str, raw_vars: Optional[Dict[str, str]] = None) -> Optional[Tuple[int, int, int]]:
     v = value.strip()
-    # Resolve var(--foo) up to 4 hops
     hops = 0
     while raw_vars and hops < 4:
         vm = VAR_RE.match(v)
@@ -88,7 +167,6 @@ def parse_color(value: str, raw_vars: Optional[Dict[str, str]] = None) -> Option
             h = "".join(ch * 2 for ch in h)
         return int(h[0:2], 16), int(h[2:4], 16), int(h[4:6], 16)
 
-    # Replace inline var(--hue) inside oklch() if numeric var is known
     if raw_vars and "var(" in v and v.lower().startswith("oklch("):
         def sub_var(match: re.Match) -> str:
             k = normalize_key(match.group(1))
@@ -122,27 +200,140 @@ def contrast_ratio(c1: Tuple[int, int, int], c2: Tuple[int, int, int]) -> float:
     return (lighter + 0.05) / (darker + 0.05)
 
 
-def normalize_key(key: str) -> str:
-    return key.strip().lower().replace("-", "_")
-
-
 def extract_root_css_block(css_text: str) -> str:
-    """Prefer :root (light/default theme) variables so dark-mode overrides don't collide in a single flat dict."""
-    # Strip dark theme blocks for the primary pass; we audit dark blocks separately if present
-    cleaned = re.sub(r":root\[data-theme=[\"']dark[\"']\]\s*\{[^}]*\}", "", css_text, flags=re.DOTALL)
-    return cleaned
+    return re.sub(r":root\[data-theme=[\"']dark[\"']\]\s*\{[^}]*\}", "", css_text, flags=re.DOTALL)
 
 
-def load_tokens(path: Path) -> Tuple[Dict[str, Tuple[int, int, int]], Dict[str, str], Dict[str, float], List[float]]:
+def validate_lock_schema(data: Any) -> Tuple[List[str], List[str]]:
+    """Strict zero-dependency validation mirroring schemas/design-lock.schema.json."""
+    errors: List[str] = []
+    passes: List[str] = []
+
+    if not isinstance(data, dict):
+        return ["FAIL  [Schema] design-lock.json must be a JSON object at root."], passes
+
+    unknown_top = sorted(set(data.keys()) - ALLOWED_TOP_KEYS)
+    if unknown_top:
+        errors.append(
+            f"FAIL  [Schema] Unknown top-level key(s): {', '.join(unknown_top)}. "
+            "See schemas/design-lock.schema.json and schemas/design-lock.example.json."
+        )
+
+    for req in REQUIRED_TOP_KEYS:
+        if req not in data:
+            errors.append(f"FAIL  [Schema] Missing required top-level key `{req}`.")
+
+    sv = data.get("schema_version")
+    if sv is not None and (not isinstance(sv, str) or sv not in SCHEMA_VERSIONS):
+        errors.append(
+            f"FAIL  [Schema] `schema_version` must be one of {sorted(SCHEMA_VERSIONS)}, got {sv!r}."
+        )
+
+    proj = data.get("project")
+    if proj is not None and (not isinstance(proj, str) or not proj.strip()):
+        errors.append("FAIL  [Schema] `project` must be a non-empty string.")
+
+    # colors
+    colors = data.get("colors")
+    if colors is not None:
+        if not isinstance(colors, dict):
+            errors.append("FAIL  [Schema] `colors` must be a flat object mapping role -> #HEX or oklch(...).")
+        else:
+            for k, v in colors.items():
+                if k not in ALLOWED_COLOR_KEYS:
+                    hint = COLOR_ALIAS_HINTS.get(normalize_key(k))
+                    suffix = f" (did you mean `{hint}`?)" if hint else ""
+                    errors.append(f"FAIL  [Schema] Unknown color key `colors.{k}`{suffix}.")
+                elif not isinstance(v, str) or parse_color(v) is None:
+                    errors.append(
+                        f"FAIL  [Schema] Invalid color value for `colors.{k}`: {v!r} "
+                        "(expected #RGB, #RRGGBB, or oklch(L C H))."
+                    )
+            for req_c in REQUIRED_COLOR_KEYS:
+                if req_c not in colors:
+                    errors.append(f"FAIL  [Schema] Missing required color `colors.{req_c}`.")
+
+    # typography
+    typo = data.get("typography")
+    if typo is not None:
+        if not isinstance(typo, dict):
+            errors.append("FAIL  [Schema] `typography` must be an object.")
+        else:
+            for req_t in ("display", "body"):
+                if not isinstance(typo.get(req_t), str) or not str(typo.get(req_t)).strip():
+                    errors.append(f"FAIL  [Schema] Missing or invalid string `typography.{req_t}`.")
+            scale_px = typo.get("scale_px")
+            if not isinstance(scale_px, dict):
+                errors.append("FAIL  [Schema] Missing or invalid object `typography.scale_px`.")
+            else:
+                unknown_sc = sorted(set(scale_px.keys()) - ALLOWED_SCALE_KEYS)
+                if unknown_sc:
+                    errors.append(f"FAIL  [Schema] Unknown `typography.scale_px` key(s): {', '.join(unknown_sc)}.")
+                for req_s in ("display", "body"):
+                    val = scale_px.get(req_s)
+                    if not isinstance(val, (int, float)) or isinstance(val, bool) or val <= 0:
+                        errors.append(f"FAIL  [Schema] Missing or invalid positive number `typography.scale_px.{req_s}`.")
+                body_px = scale_px.get("body")
+                if isinstance(body_px, (int, float)) and not isinstance(body_px, bool) and body_px < 12:
+                    errors.append(f"FAIL  [Schema] `typography.scale_px.body` is {body_px}px (< 12px minimum).")
+
+    # geometry
+    geom = data.get("geometry")
+    if geom is not None:
+        if not isinstance(geom, dict):
+            errors.append("FAIL  [Schema] `geometry` must be an object.")
+        else:
+            sb = geom.get("spacing_base_px")
+            if sb not in (4, 8) or isinstance(sb, bool):
+                errors.append(f"FAIL  [Schema] `geometry.spacing_base_px` must be 4 or 8, got {sb!r}.")
+            rad = geom.get("radii_px")
+            if (
+                not isinstance(rad, list)
+                or len(rad) < 2
+                or any(not isinstance(r, (int, float)) or isinstance(r, bool) or r < 0 for r in rad)
+            ):
+                errors.append("FAIL  [Schema] `geometry.radii_px` must be a list of >= 2 non-negative numbers.")
+
+    # motion
+    motion = data.get("motion")
+    if motion is not None:
+        if not isinstance(motion, dict):
+            errors.append("FAIL  [Schema] `motion` must be an object.")
+        else:
+            if motion.get("forbid_transition_all") is not True:
+                errors.append("FAIL  [Schema] `motion.forbid_transition_all` must be `true`.")
+            if motion.get("require_reduced_motion") is not True:
+                errors.append("FAIL  [Schema] `motion.require_reduced_motion` must be `true`.")
+            sup = motion.get("support_motions")
+            if sup is not None and (not isinstance(sup, list) or len(sup) > 3):
+                errors.append("FAIL  [Schema] `motion.support_motions` must be a list of at most 3 items.")
+
+    if not errors:
+        passes.append("PASS  Strict schema validation passed (schemas/design-lock.schema.json).")
+
+    return errors, passes
+
+
+def load_tokens(
+    path: Path,
+) -> Tuple[Dict[str, Tuple[int, int, int]], Dict[str, str], Dict[str, float], List[float], List[str], List[str]]:
     text = path.read_text(encoding="utf-8-sig")
     colors_rgb: Dict[str, Tuple[int, int, int]] = {}
     colors_label: Dict[str, str] = {}
     scale: Dict[str, float] = {}
     radii: List[float] = []
+    schema_errors: List[str] = []
+    schema_passes: List[str] = []
 
     if path.suffix.lower() == ".json":
-        data = json.loads(text)
-        raw_colors = data.get("colors", data)
+        try:
+            data = json.loads(text)
+        except json.JSONDecodeError as exc:
+            return {}, {}, {}, [], [f"FAIL  [JSON] Invalid JSON syntax: {exc}"], []
+
+        schema_errors, schema_passes = validate_lock_schema(data)
+
+        raw_colors = data.get("colors", {}) if isinstance(data, dict) else {}
         raw_map: Dict[str, str] = {}
         if isinstance(raw_colors, dict):
             for k, v in raw_colors.items():
@@ -154,17 +345,17 @@ def load_tokens(path: Path) -> Tuple[Dict[str, Tuple[int, int, int]], Dict[str, 
                     colors_rgb[k] = rgb
                     colors_label[k] = v
 
-        typo = data.get("typography", {})
+        typo = data.get("typography", {}) if isinstance(data, dict) else {}
         if isinstance(typo, dict):
             raw_scale = typo.get("scale_px", {})
             if isinstance(raw_scale, dict):
                 for k, v in raw_scale.items():
-                    if isinstance(v, (int, float)):
+                    if isinstance(v, (int, float)) and not isinstance(v, bool):
                         scale[normalize_key(k)] = float(v)
 
-        geom = data.get("geometry", {})
+        geom = data.get("geometry", {}) if isinstance(data, dict) else {}
         if isinstance(geom, dict) and isinstance(geom.get("radii_px"), list):
-            radii = [float(r) for r in geom["radii_px"] if isinstance(r, (int, float))]
+            radii = [float(r) for r in geom["radii_px"] if isinstance(r, (int, float)) and not isinstance(r, bool)]
     else:
         primary_css = extract_root_css_block(text)
         raw_vars: Dict[str, str] = {}
@@ -184,22 +375,25 @@ def load_tokens(path: Path) -> Tuple[Dict[str, Tuple[int, int, int]], Dict[str, 
                 except ValueError:
                     pass
 
-    return colors_rgb, colors_label, scale, radii
+    return colors_rgb, colors_label, scale, radii, schema_errors, schema_passes
 
 
-def audit(path: Path) -> int:
+def audit(path: Path, as_json: bool = False) -> int:
     if not path.exists():
-        print(f"[ERROR] File not found: {path}")
+        msg = f"[ERROR] File not found: {path}"
+        if as_json:
+            print(json.dumps({"status": "UNVERIFIED", "exit_code": 2, "error": msg}, ensure_ascii=False, indent=2))
+        else:
+            print(msg)
+            print("Result: UNVERIFIED (NON VÉRIFIÉ)")
         return 2
 
-    colors_rgb, colors_label, scale, radii = load_tokens(path)
-    if not colors_rgb:
-        print(f"[ERROR] No parseable #HEX or oklch() colors found in {path}")
-        return 2
+    colors_rgb, colors_label, scale, radii, schema_errors, schema_passes = load_tokens(path)
 
-    errors: List[str] = []
+    errors: List[str] = list(schema_errors)
     warnings: List[str] = []
-    passes: List[str] = []
+    passes: List[str] = list(schema_passes)
+    contrast_checks_run = 0
 
     def check_pair(
         fg_key: str,
@@ -208,8 +402,10 @@ def audit(path: Path) -> int:
         label: str,
         strict: bool = True,
     ) -> None:
+        nonlocal contrast_checks_run
         if fg_key not in colors_rgb or bg_key not in colors_rgb:
             return
+        contrast_checks_run += 1
         ratio = contrast_ratio(colors_rgb[fg_key], colors_rgb[bg_key])
         detail = (
             f"{label} ({fg_key} [{colors_label[fg_key]}] on "
@@ -235,7 +431,7 @@ def audit(path: Path) -> int:
     check_pair("accent_primary", "bg_canvas", 3.0, "Accent visibility on canvas (WCAG UI)")
     check_pair("accent_primary", "bg_surface", 3.0, "Accent visibility on surface (WCAG UI)")
 
-    # 2. Google M3 5-Step Tonal Surface Container Monotonicity
+    # 2. Tonal surface monotonicity
     tonal_keys = [
         k for k in ("surface_lowest", "surface_low", "surface_high", "surface_highest")
         if k in colors_rgb
@@ -246,21 +442,21 @@ def audit(path: Path) -> int:
         non_decreasing = all(lums[i] <= lums[i + 1] + 0.002 for i in range(len(lums) - 1))
         lum_summary = " -> ".join(f"{k}({l:.3f})" for k, l in zip(tonal_keys, lums))
         if non_increasing or non_decreasing:
-            passes.append(f"PASS  M3 Tonal Surface progression is monotonic: {lum_summary}")
+            passes.append(f"PASS  Tonal surface progression is monotonic: {lum_summary}")
         else:
-            errors.append(f"FAIL  M3 Tonal Surface hierarchy is inverted/non-monotonic: {lum_summary}")
+            errors.append(f"FAIL  Tonal surface hierarchy is inverted/non-monotonic: {lum_summary}")
 
     # 3. Anti-AI-Slop checks
     bg_label = colors_label.get("bg_canvas", "").lower()
     acc_label = colors_label.get("accent_primary", "").lower()
     if bg_label in SLOP_DARK_BGS and acc_label in SLOP_ACCENTS:
         warnings.append(
-            f"WARN  Anti-AI-Slop: classic default purple/indigo ({acc_label}) on slate ({bg_label}) detected."
+            f"WARN  Default purple/indigo ({acc_label}) on dark slate ({bg_label}) detected."
         )
 
     if bg_label == "#000000" and colors_label.get("text_primary", "").lower() == "#ffffff":
         warnings.append(
-            "WARN  Harsh halation: pure #000000 background with pure #ffffff text. Prefer #0A0B0E / #F2F4F8."
+            "WARN  Harsh halation: pure #000000 background with pure #ffffff text. Prefer tinted dark/light."
         )
 
     # 4. Typography scale & Radii checks
@@ -272,17 +468,64 @@ def audit(path: Path) -> int:
             )
         else:
             warnings.append(
-                f"WARN  Flat typographic scale (display/body = {ratio:.2f}x; Design Max recommends >= 2.5x)."
+                f"WARN  Flat typographic scale (display/body = {ratio:.2f}x; recommended >= 2.5x)."
             )
 
     if radii:
         if radii == sorted(radii):
-            passes.append(f"PASS  Concentric radius scale is ordered: {radii}")
+            passes.append(f"PASS  Radius scale is ordered: {radii}")
         else:
             warnings.append(f"WARN  Radius scale is unsorted: {radii}")
 
-    print(f"=== Design Max v2.0 Token & OKLCH Audit: {path.name} ===")
-    print(f"Colors resolved: {len(colors_rgb)}\n")
+    # Determine final verdict — NEVER validate empty!
+    missing_core_css: List[str] = []
+    if path.suffix.lower() != ".json":
+        missing_core_css = [k for k in REQUIRED_COLOR_KEYS if k not in colors_rgb]
+
+    if errors:
+        status = "BLOCKED"
+        exit_code = 1
+        reason = "Fix schema, contrast, or tonal surface failures before delivery."
+    elif len(passes) == 0 or contrast_checks_run == 0:
+        status = "UNVERIFIED"
+        exit_code = 2
+        if missing_core_css:
+            reason = (
+                "0 contrast check executed — missing required CSS custom properties: "
+                + ", ".join(f"--{k.replace('_', '-')}" for k in missing_core_css)
+            )
+        else:
+            reason = (
+                "0 check succeeded (empty or unrecognized token names). "
+                "See schemas/design-lock.schema.json and schemas/design-lock.example.json."
+            )
+    else:
+        status = "APPROVED"
+        exit_code = 0
+        reason = "All executed checks passed."
+
+    if as_json:
+        print(
+            json.dumps(
+                {
+                    "file": str(path),
+                    "status": status,
+                    "exit_code": exit_code,
+                    "reason": reason,
+                    "colors_resolved": len(colors_rgb),
+                    "contrast_checks_run": contrast_checks_run,
+                    "passes": passes,
+                    "warnings": warnings,
+                    "errors": errors,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return exit_code
+
+    print(f"=== Design Max v2.5 Token, Schema & Contrast Audit: {path.name} ===")
+    print(f"Colors resolved: {len(colors_rgb)} | Contrast pairs checked: {contrast_checks_run}\n")
     for line in passes:
         print(f"  {line}")
     if warnings:
@@ -296,19 +539,21 @@ def audit(path: Path) -> int:
 
     print("\nSummary:")
     print(f"  PASS: {len(passes)} | WARN: {len(warnings)} | FAIL: {len(errors)}")
-
-    if errors:
-        print("Result: BLOCKED — fix contrast or tonal surface failures before delivery.")
-        return 1
-    print("Result: APPROVED")
-    return 0
+    if status == "UNVERIFIED":
+        print(f"Result: UNVERIFIED (NON VÉRIFIÉ) — {reason}")
+    elif status == "BLOCKED":
+        print(f"Result: BLOCKED — {reason}")
+    else:
+        print("Result: APPROVED")
+    return exit_code
 
 
 def main() -> int:
-    if len(sys.argv) != 2:
-        print("Usage: python audit_tokens.py <path-to-design-lock.json-or-tokens.css>")
-        return 2
-    return audit(Path(sys.argv[1]))
+    parser = argparse.ArgumentParser(description="Design Max v2.5 Strict Token, Schema & Contrast Auditor")
+    parser.add_argument("target", type=Path, help="Path to design-lock.json or tokens.css")
+    parser.add_argument("--json", action="store_true", dest="as_json", help="Emit machine-readable JSON output")
+    args = parser.parse_args()
+    return audit(args.target, as_json=args.as_json)
 
 
 if __name__ == "__main__":

@@ -18,3 +18,7 @@ desktop.ini
 
 # Node (if running local previews)
 node_modules/
+
+# Blind A/B local evaluation runs & screenshots
+evals/runs/
+audit-shots/

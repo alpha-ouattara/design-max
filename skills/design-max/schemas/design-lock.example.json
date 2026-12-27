@@ -1,0 +1,54 @@
+{
+  "$schema": "./design-lock.schema.json",
+  "schema_version": "2.5",
+  "project": "Atelier Nord — Tableau de bord énergie",
+  "deliverable_type": "dashboard",
+  "direction_chosen": "Direction A — Clarté Suisse (fond clair, accent cobalt)",
+  "archetype": "Swiss Precision",
+  "colors": {
+    "bg_canvas": "#F6F7F9",
+    "surface_lowest": "#FFFFFF",
+    "surface_low": "#F9FAFB",
+    "bg_surface": "#FFFFFF",
+    "surface_high": "#EDF0F4",
+    "surface_highest": "#DFE4EC",
+    "text_primary": "#111418",
+    "text_secondary": "#4B5563",
+    "text_muted": "#5C6675",
+    "accent_primary": "#1D4ED8",
+    "accent_hover": "#1E40AF",
+    "accent_on_primary": "#FFFFFF",
+    "border_subtle": "#DCE1E8",
+    "status_success": "#166534",
+    "status_warning": "#A16207",
+    "status_danger": "#B91C1C"
+  },
+  "typography": {
+    "display": "Manrope",
+    "body": "Plus Jakarta Sans",
+    "mono": "JetBrains Mono",
+    "scale_px": {
+      "display": 40,
+      "h1": 28,
+      "h2": 20,
+      "h3": 16,
+      "body": 14,
+      "small": 12
+    }
+  },
+  "geometry": {
+    "spacing_base_px": 4,
+    "radii_px": [0, 4, 8, 12, 9999],
+    "corner_shape": "round",
+    "concentric_nesting": true,
+    "max_glass_layers_per_view": 0
+  },
+  "motion": {
+    "scheme": "standard",
+    "signature": "depth sur le changement de vue principale (Consommation, Sites, Factures)",
+    "support_motions": ["mk-press (140ms)", "mk-stagger (3 KPIs <350ms)"],
+    "forbid_transition_all": true,
+    "require_reduced_motion": true,
+    "require_reduced_transparency": true
+  }
+}

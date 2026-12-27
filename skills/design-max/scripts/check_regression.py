@@ -121,8 +121,9 @@ def run_check(
 
     files = iter_files(target)
     if not files:
-        print(f"[WARN] No UI/code files found in {target}")
-        return 0
+        print(f"[UNVERIFIED] No UI/code files found in {target}")
+        print("Result: UNVERIFIED (NON VÉRIFIÉ) — 0 fichier analysé.")
+        return 2
 
     errors: List[str] = []
     warnings: List[str] = []
@@ -290,8 +291,11 @@ def run_check(
     print("\nSummary:")
     print(f"  PASS: {len(passes)} | WARN: {len(warnings)} | FAIL: {len(errors)}")
     if errors:
-        print("Result: BLOCKED — fix regression / 2026 standard violations before delivery.")
+        print("Result: BLOCKED — fix regression / standard violations before delivery.")
         return 1
+    if len(passes) == 0:
+        print("Result: UNVERIFIED (NON VÉRIFIÉ) — 0 contrôle réussi.")
+        return 2
     print("Result: APPROVED")
     return 0
 

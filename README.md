@@ -8,9 +8,9 @@
 
 <br/><br/>
 
-![Version](https://img.shields.io/badge/version-2.4.0-0B0D11?style=flat-square&labelColor=181E2B&color=2563EB)
+![Version](https://img.shields.io/badge/version-2.5.0-0B0D11?style=flat-square&labelColor=181E2B&color=2563EB)
 ![License](https://img.shields.io/badge/license-MIT-0B0D11?style=flat-square&labelColor=181E2B&color=0F766E)
-![Auditors](https://img.shields.io/badge/scripts_python-7_·_0_dépendance-0B0D11?style=flat-square&labelColor=181E2B&color=059669)
+![Auditors](https://img.shields.io/badge/scripts-audit_rendu_·_tokens_·_pptx_·_A/B-0B0D11?style=flat-square&labelColor=181E2B&color=059669)
 ![Catalogs](https://img.shields.io/badge/catalogues-194_secteurs_·_24_stacks-0B0D11?style=flat-square&labelColor=181E2B&color=0D9488)
 ![Standards](https://img.shields.io/badge/standards-Apple_HIG_26_·_Material_3_OKLCH-0B0D11?style=flat-square&labelColor=181E2B&color=334155)
 ![Agents](https://img.shields.io/badge/agents-Antigravity_·_Claude_Code_·_Cursor_·_Codex-0B0D11?style=flat-square&labelColor=181E2B&color=1E293B)
@@ -29,22 +29,20 @@
 
 ---
 
-**Design Max** transforme un agent de code IA en **Directeur Artistique senior et Principal Design Engineer**.
-
-Au lieu de générer des interfaces génériques qui se dégradent dès la deuxième itération, Design Max impose un **contrat de tokens immuable (`design-lock.json`)**, des standards optiques 2026 (**Apple HIG 26 Liquid Glass & Concentricité**, **Google Material 3 Expressive OKLCH & Spatial/Effects Springs**, **Ant Design v6 Enterprise**), un **moteur BM25 local de catalogues UI/UX** (194 profils sectoriels, 90 styles, 74 paires typographiques, 25 graphes, 156 guidelines UX, 24 stacks dont `antd`), un **Motion Kit clé en main**, **30 lois UX actionnables**, et **7 scripts Python sans aucune dépendance externe** qui bloquent toute livraison sous **90/100**.
+**Design Max v2.5** remplace les consignes vagues (*« calme »*, *« premium »*, auto-note `/100`) par **5 règles bloquantes vérifiables**, une **comparaison de 2–3 directions en aperçu avant de coder**, un **schéma strict `design-lock.json`**, un **audit du rendu réel** (Playwright ordinateur + mobile, y compris textes SVG), des **écrans de référence annotés Bon vs Mauvais**, une **séparation stricte Auteur / Juge** et un **banc d'évaluation aveugle A/B** du plug-in lui-même.
 
 ---
 
 ## Pourquoi Design Max
 
-| Sans skill *(AI Slop classique)* | Avec **Design Max v2.1** |
+| Sans skill *(AI Slop classique)* | Avec **Design Max v2.5** |
 | :--- | :--- |
-| Dégradé violet/indigo sur fond sombre par défaut | **7 archétypes esthétiques** + palette **60/30/10** en **5 paliers tonals OKLCH** |
-| Couleurs `#hex` codées en dur dans chaque composant | **Tokens 3 niveaux** (`--ref-*` → `--sys-*` → `--comp-*`) verrouillés par `design-lock.json` |
-| `transition: all` partout, animations robotiques ou excessives | **Règle Motion `1 + 3`** : *Spatial Springs* vs *Effects Springs* + `prefers-reduced-motion` |
-| Chaque nouvelle demande casse les écrans précédents | **Protocole `Read-Before-Edit`** + snapshots `.design-baseline.json` + patch chirurgical |
-| Slides PowerPoint surchargées avec zones qui se chevauchent | **Audit géométrique OpenXML** (`audit_pptx.py`) + transitions **Morph** natives (`!!hero`) |
-| Validation subjective « ça a l'air bien » | **Gate des 3 Gardiens + inspection visuelle réelle** (seuil bloquant **≥ 90/100**) |
+| Code généré sans choisir la direction visuelle | **Comparer avant de construire** (`preview_directions.py`) : 2–3 directions en aperçu réel |
+| Graphique SVG illisible sur mobile qui passe le lint CSS | **Audit du rendu réel** (`audit_render.py`, Playwright) : textes HTML **et SVG**, zones tactiles `44px`, débordements, contraste |
+| Audit statique qui répond « APPROVED » à vide | **Schéma strict `design-lock.schema.json`** + **`0` contrôle = `UNVERIFIED`** (exit `2`), jamais `APPROVED` |
+| Consignes floues (« sobre », « premium ») | **4 écrans de référence annotés Bon vs Mauvais** (`references/visual-references.md`) |
+| Auto-note `/100` complaisante par l'auteur | **Juge visuel séparé** (`references/visual-judge.md`) qui ne voit que les captures et cite les 3 défauts principaux |
+| Impact réel du plug-in non mesuré | **Banc Blind A/B** (`evals/prompts.json` + `evals/blind_ab.py`) : 10 demandes types + vote humain à l'aveugle |
 
 ---
 
@@ -137,29 +135,36 @@ Summary: PASS: 6 | WARN: 0 | FAIL: 0 — Result: APPROVED
 
 ---
 
-## Les 3 Gardiens Automatisés
+## Les Gardiens Automatisés (Code, Schéma, Rendu Réel & Blind A/B)
 
-Tous les scripts dans [`skills/design-max/scripts/`](./skills/design-max/scripts/) tournent en **Python 3 pur (stdlib uniquement — zéro `pip install`)** et sont vérifiés automatiquement à chaque commit par [`.github/workflows/audit.yml`](./.github/workflows/audit.yml).
+Tous les scripts statiques tournent en **Python 3 pur (0 dépendance)** ; `audit_render.py` et `capture_motion.py` utilisent Playwright pour mesurer le rendu réel. **Règle absolue : `0` contrôle réussi = `UNVERIFIED` (code 2), jamais `APPROVED`.**
 
 | Gardien | Script | Ce qu'il vérifie et bloque automatiquement |
 | :--- | :--- | :--- |
-| **1. Tokens & Contraste** | [`audit_tokens.py`](./skills/design-max/scripts/audit_tokens.py) | Parse `#HEX` + `oklch(L C H)`, ratios **WCAG 2.1 AA** (`≥ 4.5:1` texte, `≥ 3.0:1` UI), monotonicité des **5 surfaces tonales M3**, ratio Display/Body, détection de palettes *AI-Slop*. |
-| **2. Anti-Régression Code** | [`check_regression.py`](./skills/design-max/scripts/check_regression.py) | Bloque `transition: all`, impose `prefers-reduced-transparency` avec `backdrop-filter` et `prefers-reduced-motion`, détecte fuites `#hex`, `Lorem ipsum`, `!important` et `z-index > 1000`, vérifie `.design-baseline.json`. |
-| **3. Géométrie PowerPoint** | [`audit_pptx.py`](./skills/design-max/scripts/audit_pptx.py) | Inspecte le XML interne OpenXML : canvas 16:9, formes hors-cadre, **collisions AABB** entre boîtes de texte, micro-textes `< 9pt`, murs de texte (`> 75 / 110` mots), dérive de police. |
-| **+ Transitions PPTX** | [`add_pptx_transitions.py`](./skills/design-max/scripts/add_pptx_transitions.py) | Injecte proprement des transitions PowerPoint natives (`fade`, `push`, **Morph `byObject`** sur les formes nommées `!!objet`). |
+| **1. Schéma & Tokens** | [`audit_tokens.py`](./skills/design-max/scripts/audit_tokens.py) | Valide strictement [`schemas/design-lock.schema.json`](./skills/design-max/schemas/design-lock.schema.json) (suggestions d'alias), contrastes **WCAG 2.1 AA** (`#HEX` + `oklch()`), monotonicité tonale. Renvoie `UNVERIFIED` à vide. |
+| **2. Rendu Réel (Playwright)** | [`audit_render.py`](./skills/design-max/scripts/audit_render.py) | Mesure sur **Desktop `1440×900` + Mobile `390×844`** : taille réelle des textes HTML **et SVG** (`getScreenCTM`), collisions SVG, cibles tactiles (`≥ 44px` mobile), débordements horizontaux, contraste effectif + captures pour le Juge. |
+| **3. Anti-Régression Code** | [`check_regression.py`](./skills/design-max/scripts/check_regression.py) | Bloque `transition: all`, impose `prefers-reduced-transparency` / `prefers-reduced-motion`, détecte fuites `#hex`, `Lorem ipsum`, vérifie `.design-baseline.json`. |
+| **4. Géométrie PowerPoint** | [`audit_pptx.py`](./skills/design-max/scripts/audit_pptx.py) | Inspecte OpenXML : canvas 16:9, formes hors-cadre, collisions AABB, micro-textes `< 9pt`, murs de texte (`> 75 / 110` mots). |
+| **5. Comparer avant de coder** | [`preview_directions.py`](./skills/design-max/scripts/preview_directions.py) | Génère `directions-preview.html` avec 2 ou 3 directions distinctes côte à côte et en vue mobile `390px` pour laisser l'utilisateur choisir. |
+| **6. Tester le plug-in (A/B)** | [`evals/blind_ab.py`](./evals/blind_ab.py) | 10 demandes types ([`evals/prompts.json`](./evals/prompts.json)), tirage aléatoire A/B, interface de vote humain anonyme et sign test binomial. |
 
 ```bash
-# 1. Valider les tokens (#hex et oklch()) et les 5 surfaces tonales
-python skills/design-max/scripts/audit_tokens.py examples/vespera-dashboard/design-lock.json
+# 0. Comparer 2-3 directions en aperçu avant de construire
+python skills/design-max/scripts/preview_directions.py --spec skills/design-max/schemas/directions.example.json --out directions-preview.html
 
-# 2. Scanner le code Web/App et enregistrer (ou vérifier) la baseline
+# 1. Valider le schéma strict design-lock.json + contrastes WCAG AA
+python skills/design-max/scripts/audit_tokens.py skills/design-max/schemas/design-lock.example.json
+
+# 2. Scanner le code Web/App et vérifier la baseline
 python skills/design-max/scripts/check_regression.py examples/vespera-dashboard \
   --lock examples/vespera-dashboard/design-lock.json \
   --verify examples/vespera-dashboard/.design-baseline.json
 
-# 3. Auditer un deck PowerPoint et injecter des transitions Morph natives
-python skills/design-max/scripts/audit_pptx.py presentation.pptx --lock design-lock.json
-python skills/design-max/scripts/add_pptx_transitions.py presentation.pptx -o presentation-motion.pptx --default fade --morph 3,4 --push 6
+# 3. Auditer le rendu réel Desktop + Mobile (Playwright) et produire les captures pour le Juge séparé
+python skills/design-max/scripts/audit_render.py examples/vespera-dashboard/index.html --out-dir ./audit-shots
+
+# 4. Évaluer le plug-in à l'aveugle sur 10 demandes types
+python evals/blind_ab.py init --out evals/runs/v2.5
 ```
 
 ---
@@ -333,5 +338,5 @@ design-max/
 ---
 
 <div align="center">
-  <sub>Conçu et audité selon les principes de <strong>Design Max v2.4</strong> · <a href="./CHANGELOG.md">Changelog</a> · <a href="./CONTRIBUTING.md">Contribuer</a> · <a href="./LICENSE">Licence MIT</a></sub>
+  <sub>Conçu et audité selon les principes de <strong>Design Max v2.5</strong> · <a href="./CHANGELOG.md">Changelog</a> · <a href="./evals/README.md">Blind A/B</a> · <a href="./CONTRIBUTING.md">Contribuer</a> · <a href="./LICENSE">Licence MIT</a></sub>
 </div>

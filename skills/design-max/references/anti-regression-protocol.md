@@ -16,13 +16,20 @@ Avant **toute** création de composant supplémentaire ou retouche d'un projet e
 2. **S'il existe** : lis-le en premier. Tu as **interdiction stricte** d'inventer une nouvelle couleur, une nouvelle police, un nouveau rayon ou un nouveau breakpoint qui viole ce contrat, sauf si l'utilisateur demande explicitement un rebranding / changement de DA.
 3. **S'il n'existe pas encore** (nouveau projet multi-fichiers ou refonte) : crée `design-lock.json` dès l'étape **Tokens First**.
 
-### Schéma standard `design-lock.json`
+### Schéma strict `design-lock.json`
+
+Le schéma JSON officiel est publié dans [`schemas/design-lock.schema.json`](../schemas/design-lock.schema.json) avec un exemple complet prêt à copier dans [`schemas/design-lock.example.json`](../schemas/design-lock.example.json).
+
+`audit_tokens.py` valide strictement ce schéma (clés obligatoires, types, formats `#HEX`/`oklch(...)`, rejet des clés inconnues avec suggestion d'alias). **Toute validation avec `0` contrôle exécuté renvoie `UNVERIFIED` (code 2), jamais `APPROVED`.**
+
 ```json
 {
-  "schema_version": "2.0",
+  "$schema": "./design-lock.schema.json",
+  "schema_version": "2.5",
   "project": "Nom du Projet",
+  "deliverable_type": "dashboard",
+  "direction_chosen": "Direction A — Clarté Suisse",
   "archetype": "Obsidian Spatial",
-  "paradigm_2026": "apple-optical",
   "colors": {
     "bg_canvas": "#0A0B0E",
     "surface_lowest": "#07080A",
@@ -122,7 +129,15 @@ python .agents/skills/design-max/scripts/check_regression.py ./src --lock design
 - Vérifie la présence de `prefers-reduced-motion` et `prefers-reduced-transparency` (si `backdrop-filter` détecté), et alerte en cas de surcharge de couches glass.
 - Compare avec `.design-baseline.json` pour détecter toute suppression accidentelle de variable CSS `--*` ou dérive des tokens verrouillés.
 
-### Gardien 3 — Géométrie & Typographie PowerPoint (`audit_pptx.py`)
+### Gardien 3 — Rendu Réel Desktop & Mobile (`audit_render.py`, Playwright)
+```powershell
+python skills/design-max/scripts/audit_render.py index.html --out-dir ./audit-shots --json ./audit-shots/report.json
+```
+- Charge la page réelle dans Chromium sur `1440×900` et `390×844` et mesure : taille réelle des textes HTML **et SVG** (`getScreenCTM`), collisions de labels SVG, zones tactiles (`≥ 44×44px` mobile), débordements horizontaux (`scrollWidth <= innerWidth`) et contraste effectif WCAG AA.
+- Enregistre les captures Desktop/Mobile destinées au **Juge visuel séparé** ([visual-judge.md](./visual-judge.md)).
+- Renvoie **`UNVERIFIED` (code 2)** si Playwright est absent ou si `0` contrôle s'est exécuté.
+
+### Gardien 4 — Géométrie & Typographie PowerPoint (`audit_pptx.py`)
 ```powershell
 python .agents/skills/design-max/scripts/audit_pptx.py presentation.pptx --lock design-lock.json
 ```

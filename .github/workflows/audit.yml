@@ -1,4 +1,4 @@
-name: Design Max — Zero-Regression Gate
+name: Design Max — Verification & Regression Gate
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
 
 jobs:
   guardians:
-    name: Run Python Guardians & Demo Audit
+    name: Run Python Guardians, Unit Tests & Demo Audit
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -18,8 +18,11 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Syntax check all zero-dependency Python scripts
-        run: python -m py_compile skills/design-max/scripts/*.py skills/design-max/scripts/_catalog/*.py
+      - name: Syntax check all Python scripts
+        run: python -m py_compile skills/design-max/scripts/*.py skills/design-max/scripts/_catalog/*.py evals/blind_ab.py tests/test_design_max.py
+
+      - name: Run automated unit & regression tests
+        run: python -m unittest discover -s tests -v
 
       - name: Smoke test BM25 Catalog Engine (Design System, Domain, Stack)
         run: |
@@ -30,8 +33,10 @@ jobs:
           python skills/design-max/scripts/search_catalog.py "responsive layout" --stack html-tailwind -n 2
           python skills/design-max/scripts/search_catalog.py "zeroRuntime tailwind layer" --stack antd -n 3
 
-      - name: Guardian 1 — Audit Tokens, OKLCH & WCAG AA
-        run: python skills/design-max/scripts/audit_tokens.py examples/vespera-dashboard/design-lock.json
+      - name: Guardian 1 — Audit Tokens, Strict Schema & WCAG AA
+        run: |
+          python skills/design-max/scripts/audit_tokens.py skills/design-max/schemas/design-lock.example.json
+          python skills/design-max/scripts/audit_tokens.py examples/vespera-dashboard/design-lock.json
 
       - name: Guardian 2 — Verify Anti-Regression & Baseline Lock
         run: >

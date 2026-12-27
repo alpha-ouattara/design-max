@@ -257,7 +257,10 @@ def audit_pptx(pptx_path: Path, lock_path: Optional[Path]) -> int:
     if errors:
         print("Result: BLOCKED — fix slide overflows, overlaps, or illegible text before delivery.")
         return 1
-    print("Result: APPROVED (Remember to also run PNG visual inspection if LibreOffice is available)")
+    if len(passes) == 0:
+        print("Result: UNVERIFIED (NON VÉRIFIÉ) — 0 contrôle réussi.")
+        return 2
+    print("Result: APPROVED (Remember to also run PNG visual inspection + separate Judge review)")
     return 0
 
 

@@ -1,0 +1,120 @@
+{
+  "project": "Atelier Nord — Énergie",
+  "brief": "Tableau de bord de suivi énergétique multi-sites (Desktop & Mobile).",
+  "directions": [
+    {
+      "name": "Clarté Suisse (Fond clair, grille nette)",
+      "archetype": "Swiss Precision",
+      "rationale": "Maximise la lecture rapide en plein jour et l'impression de rapports.",
+      "colors": {
+        "bg_canvas": "#F6F7F9",
+        "bg_surface": "#FFFFFF",
+        "text_primary": "#111418",
+        "text_secondary": "#4B5563",
+        "accent_primary": "#1D4ED8",
+        "accent_on_primary": "#FFFFFF",
+        "border_subtle": "#DCE1E8"
+      },
+      "typography": {
+        "display": "Manrope",
+        "body": "Plus Jakarta Sans",
+        "mono": "JetBrains Mono"
+      },
+      "geometry": {
+        "card_radius_px": 8,
+        "button_radius_px": 6,
+        "density": "compact"
+      },
+      "sample": {
+        "headline": "Consommation maîtrisée sur 14 sites",
+        "subhead": "Identifiez les dérives horaires et comparez vos contrats sans bruit visuel.",
+        "cta": "Exporter l'audit",
+        "secondary_cta": "Filtrer les sites",
+        "kpi_label": "Consommation 30 jours",
+        "kpi_value": "412,8 MWh",
+        "kpi_delta": "-6,2 % vs M-1"
+      },
+      "pros": [
+        "Contraste > 17:1 idéal sur écrans lumineux et PDF",
+        "Densité compacte adaptée aux analystes"
+      ],
+      "tradeoff": "Plus austère ; moins différenciant sur une vitrine marketing."
+    },
+    {
+      "name": "Salle de Contrôle Sombre (Obsidian + Émeraude)",
+      "archetype": "Obsidian Spatial",
+      "rationale": "Met les courbes et alertes en avant pour un pilotage temps réel continu.",
+      "colors": {
+        "bg_canvas": "#0B0D12",
+        "bg_surface": "#141821",
+        "text_primary": "#F2F4F8",
+        "text_secondary": "#A3ADBE",
+        "accent_primary": "#34D399",
+        "accent_on_primary": "#061B13",
+        "border_subtle": "#242A38"
+      },
+      "typography": {
+        "display": "Space Grotesk",
+        "body": "Plus Jakarta Sans",
+        "mono": "JetBrains Mono"
+      },
+      "geometry": {
+        "card_radius_px": 14,
+        "button_radius_px": 10,
+        "density": "balanced"
+      },
+      "sample": {
+        "headline": "Pilotage réseau en temps réel",
+        "subhead": "Surveillez pics de charge, seuils tarifaires et alertes capteurs sur un seul écran.",
+        "cta": "Voir les alertes",
+        "secondary_cta": "Mode journalier",
+        "kpi_label": "Puissance appelée",
+        "kpi_value": "1 284 kW",
+        "kpi_delta": "Stable · 98 % dispo"
+      },
+      "pros": [
+        "Réduit l'éblouissement en usage prolongé",
+        "Courbes et statuts immédiatement lisibles"
+      ],
+      "tradeoff": "Moins lisible en extérieur sur smartphone au soleil."
+    },
+    {
+      "name": "Éditorial Papier Chaud (Serif + Terre cuite)",
+      "archetype": "Warm Craft / Editorial",
+      "rationale": "Positionnement humain et durable destiné aux dirigeants et rapports RSE.",
+      "colors": {
+        "bg_canvas": "#F7F3EC",
+        "bg_surface": "#FFFDF9",
+        "text_primary": "#1C1917",
+        "text_secondary": "#575049",
+        "accent_primary": "#A63A24",
+        "accent_on_primary": "#FFFFFF",
+        "border_subtle": "#E4DCCF"
+      },
+      "typography": {
+        "display": "Georgia",
+        "body": "Plus Jakarta Sans",
+        "mono": "JetBrains Mono"
+      },
+      "geometry": {
+        "card_radius_px": 16,
+        "button_radius_px": 999,
+        "density": "airy"
+      },
+      "sample": {
+        "headline": "Votre trajectoire bas-carbone, lisible à chaque trimestre",
+        "subhead": "Un bilan clair pour les équipes terrain comme pour le comité de direction.",
+        "cta": "Lire le bilan Q3",
+        "secondary_cta": "Comparer 2025",
+        "kpi_label": "Émissions évitées",
+        "kpi_value": "84,5 tCO₂e",
+        "kpi_delta": "+19 % objectif"
+      },
+      "pros": [
+        "Identité immédiatement mémorable, zéro look SaaS générique",
+        "Lecture très confortable sur mobile"
+      ],
+      "tradeoff": "Moins d'éléments visibles simultanément à l'écran (densité aérée)."
+    }
+  ]
+}

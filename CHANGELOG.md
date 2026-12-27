@@ -2,6 +2,20 @@
 
 Toutes les évolutions notables de **Design Max** sont documentées dans ce fichier (format [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/)).
 
+## [2.5.0] — 2026-12-26
+
+### Rigueur du rendu réel, Zéro validation à vide, Comparaison & Juge séparé
+- **Audit du rendu réel (`scripts/audit_render.py`, Playwright Desktop + Mobile)** : mesure sur `1440×900` et `390×844` la taille réelle des textes HTML **et SVG** (`getScreenCTM` + bbox), détecte les collisions de labels SVG, les zones tactiles `< 44×44px` sur mobile (`< 24px` desktop), les débordements horizontaux et le contraste WCAG AA effectif ; enregistre les captures pour le Juge.
+- **Zéro validation à vide + Schéma strict `design-lock.json`** :
+  - Nouveau schéma officiel [`schemas/design-lock.schema.json`](./skills/design-max/schemas/design-lock.schema.json) + exemple canonique [`schemas/design-lock.example.json`](./skills/design-max/schemas/design-lock.example.json).
+  - `audit_tokens.py` valide strictement le schéma (avec suggestions d'alias en cas de faute de clé) et renvoie **`UNVERIFIED` (code 2)** si `0` contrôle a réussi (jamais `APPROVED`). Même règle appliquée à `check_regression.py`, `audit_pptx.py` et `audit_render.py`.
+- **Comparer avant de construire (`scripts/preview_directions.py`)** : génère un aperçu HTML autonome (`directions-preview.html`) comparant 2 ou 3 directions distinctes côte à côte et en largeur mobile `390px` pour laisser l'utilisateur choisir avant de coder.
+- **Montrer au lieu de décrire (`references/visual-references.md` + 4 planches PNG annotées)** : écrans Bon vs Mauvais mesurables par type de livrable (Landing Page, Dashboard/Graphique Mobile, Slide 16:9, Rapport PDF).
+- **Séparation Auteur / Juge (`references/visual-judge.md`)** : supprime l'auto-note `/100` biaisée de l'auteur au profit d'un second agent qui ne voit que les captures, cite les 3 défauts principaux et rend `PASS` ou `REVISE`.
+- **Banc d'évaluation aveugle du plug-in (`evals/prompts.json`, `evals/blind_ab.py`, `evals/README.md`)** : 10 demandes types + tirage aléatoire A/B + page de vote anonyme + dépouillement statistique (sign test binomial).
+- **Allègement de `SKILL.md`** : 10 lois diluées remplacées par **5 règles bloquantes et mécaniquement vérifiables** et un workflow en 4 étapes.
+- **Tests automatisés (`tests/test_design_max.py`)** exécutés en CI GitHub Actions.
+
 ## [2.4.0] — 2026-12-26
 
 ### Intelligence Enterprise & Ant Design v6

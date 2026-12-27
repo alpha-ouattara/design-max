@@ -1,7 +1,7 @@
 {
   "name": "design-max",
-  "version": "2.4.0",
-  "description": "Direction artistique, UI/UX, présentations et motion design.",
+  "version": "2.5.0",
+  "description": "Direction artistique, UI/UX, présentations et motion design avec audit du rendu réel (Playwright desktop/mobile), schéma strict design-lock.json, comparaison avant construction et Juge visuel séparé.",
   "author": { "name": "alpha-ouattara" },
   "repository": "https://github.com/alpha-ouattara/design-max"
 }

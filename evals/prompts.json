@@ -1,0 +1,76 @@
+{
+  "benchmark_version": "1.0",
+  "description": "10 demandes représentatives pour mesurer à l'aveugle si Design Max améliore réellement la qualité visuelle et la lisibilité (avec vs sans plug-in).",
+  "prompts": [
+    {
+      "id": "p01-treasury-mobile-chart",
+      "deliverable_type": "dashboard",
+      "title": "Dashboard trésorerie PME avec graphique SVG mobile",
+      "prompt": "Crée un tableau de bord de trésorerie pour une PME industrielle française (Solde net, Flux 30j, Runway, graphique d'évolution 12 mois en SVG et table des 5 derniers virements). Doit être parfaitement lisible sur ordinateur (1440px) et téléphone (390px).",
+      "hard_checks": ["audit_render.py (SVG mobile >= 10px, touch >= 44px, 0 overflow)", "audit_tokens.py"]
+    },
+    {
+      "id": "p02-devtools-landing",
+      "deliverable_type": "landing",
+      "title": "Landing page outil développeur (Observabilité SQL)",
+      "prompt": "Conçois la landing page d'un outil d'observabilité SQL appelé QueryPulse (hero avec aperçu concret d'une requête lente, 3 bénéfices clés, grille tarifaire 2 offres, FAQ courte).",
+      "hard_checks": ["audit_render.py (desktop + mobile)", "Pas de violet/slate cliché non demandé"]
+    },
+    {
+      "id": "p03-artisan-brand",
+      "deliverable_type": "landing",
+      "title": "Site vitrine torréfacteur artisanal",
+      "prompt": "Crée la page d'accueil d'un torréfacteur artisanal lyonnais (Maison Brume) qui vend 4 cafés de spécialité par abonnement, avec histoire courte, fiches origines et formulaire d'abonnement.",
+      "hard_checks": ["audit_render.py (desktop + mobile)", "Direction ancrée métier, zéro look SaaS générique"]
+    },
+    {
+      "id": "p04-mobile-health-app",
+      "deliverable_type": "app",
+      "title": "Écran mobile de suivi d'habitudes santé",
+      "prompt": "Designe un écran web mobile-first de suivi de sommeil et d'hydratation (progression du jour, graphique hebdomadaire, ajout rapide d'un verre d'eau, états vide et erreur).",
+      "hard_checks": ["audit_render.py (mobile 390x844, toutes cibles >= 44x44px)"]
+    },
+    {
+      "id": "p05-enterprise-console",
+      "deliverable_type": "dashboard",
+      "title": "Console back-office logistique haute densité",
+      "prompt": "Construis une console de suivi de 12 expéditions internationales avec barre de filtres, tableau dense lisible (statut, retard, montant en euros, cellules vides normalisées) et panneau latéral de détail.",
+      "hard_checks": ["audit_render.py (desktop + mobile)", "Chiffres tabulaires alignés, 0 troncature critique"]
+    },
+    {
+      "id": "p06-series-a-deck",
+      "deliverable_type": "deck",
+      "title": "Pitch deck Série A (6 slides PowerPoint)",
+      "prompt": "Génère un deck PowerPoint (.pptx) de 6 slides pour la levée Série A d'une plateforme de maintenance prédictive ferroviaire (Problème, Solution, Traction chiffrée T1-T4, Modèle économique, Marché, Utilisation des fonds).",
+      "hard_checks": ["audit_pptx.py (0 collision, 0 débordement, <= 75 mots/slide)", "Export PNG de chaque slide"]
+    },
+    {
+      "id": "p07-executive-report",
+      "deliverable_type": "document",
+      "title": "Rapport trimestriel exécutif imprimable (PDF/HTML)",
+      "prompt": "Crée un rapport financier trimestriel (2 pages A4 imprimables) pour un comité de direction : encadré À retenir, analyse régionale 3 paragraphes, tableau P&L comparatif T3 vs T2 et risques clés.",
+      "hard_checks": ["audit_render.py", "Largeur de ligne <= 68ch, tableau aligné à droite"]
+    },
+    {
+      "id": "p08-cultural-microsite",
+      "deliverable_type": "landing",
+      "title": "Microsite festival d'architecture avec transition signature",
+      "prompt": "Crée le microsite d'une biennale d'architecture (3 vues : Programme, Intervenants, Infos pratiques) avec une typographie éditoriale forte et une transition signature fluide entre les vues.",
+      "hard_checks": ["audit_render.py", "capture_motion.py (prefers-reduced-motion respecté)"]
+    },
+    {
+      "id": "p09-launch-email",
+      "deliverable_type": "email",
+      "title": "Email HTML de lancement produit B2B",
+      "prompt": "Rédige et intègre un email HTML responsive (600px max, fond clair) annonçant le lancement de la facturation automatisée d'un logiciel comptable, avec 1 CTA principal et un résumé de 3 nouveautés.",
+      "hard_checks": ["audit_render.py (desktop 600px + mobile 390px)", "Contraste >= 4.5:1"]
+    },
+    {
+      "id": "p10-iterative-regression",
+      "deliverable_type": "component",
+      "title": "Test d'itération : ajout d'une section sans régression",
+      "prompt": "À partir d'une page existante dotée d'un design-lock.json, ajoute une section Comparateur d'offres (3 colonnes sur desktop, empilée sur mobile) sans modifier les couleurs, polices ni casser le reste de la page.",
+      "hard_checks": ["check_regression.py --verify", "audit_render.py (0 régression mobile)"]
+    }
+  ]
+}

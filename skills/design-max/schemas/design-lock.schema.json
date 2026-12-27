@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/alpha-ouattara/design-max/schemas/design-lock.schema.json",
+  "title": "Design Max — Contrat design-lock.json (Schéma Strict)",
+  "description": "Source de vérité immuable des tokens visuels d'un projet Design Max. Validé automatiquement par audit_tokens.py et check_regression.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "colors",
+    "typography",
+    "geometry",
+    "motion"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Chemin ou URL optionnel vers ce schéma JSON."
+    },
+    "schema_version": {
+      "type": "string",
+      "enum": ["2.0", "2.1", "2.5", "3.0"],
+      "description": "Version du schéma design-lock."
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Nom du projet."
+    },
+    "deliverable_type": {
+      "type": "string",
+      "enum": ["landing", "app", "dashboard", "deck", "document", "email", "component"],
+      "description": "Type de livrable principal."
+    },
+    "direction_chosen": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Nom de la direction retenue par l'utilisateur après comparaison."
+    },
+    "archetype": {
+      "type": "string",
+      "minLength": 1
+    },
+    "paradigm_2026": {
+      "type": "string",
+      "minLength": 1
+    },
+    "colors": {
+      "type": "object",
+      "description": "Palette plate (clé -> #HEX ou oklch(...)). Les 6 rôles obligatoires permettent les contrôles WCAG automatiques.",
+      "additionalProperties": false,
+      "required": [
+        "bg_canvas",
+        "bg_surface",
+        "text_primary",
+        "text_secondary",
+        "accent_primary",
+        "accent_on_primary"
+      ],
+      "properties": {
+        "bg_canvas": { "$ref": "#/$defs/colorValue" },
+        "surface_lowest": { "$ref": "#/$defs/colorValue" },
+        "surface_low": { "$ref": "#/$defs/colorValue" },
+        "bg_surface": { "$ref": "#/$defs/colorValue" },
+        "surface_high": { "$ref": "#/$defs/colorValue" },
+        "surface_highest": { "$ref": "#/$defs/colorValue" },
+        "bg_dark": { "$ref": "#/$defs/colorValue" },
+        "text_primary": { "$ref": "#/$defs/colorValue" },
+        "text_secondary": { "$ref": "#/$defs/colorValue" },
+        "text_muted": { "$ref": "#/$defs/colorValue" },
+        "text_on_dark": { "$ref": "#/$defs/colorValue" },
+        "accent_primary": { "$ref": "#/$defs/colorValue" },
+        "accent_hover": { "$ref": "#/$defs/colorValue" },
+        "accent_on_primary": { "$ref": "#/$defs/colorValue" },
+        "border_subtle": { "$ref": "#/$defs/colorValue" },
+        "border_strong": { "$ref": "#/$defs/colorValue" },
+        "status_success": { "$ref": "#/$defs/colorValue" },
+        "status_warning": { "$ref": "#/$defs/colorValue" },
+        "status_danger": { "$ref": "#/$defs/colorValue" },
+        "status_info": { "$ref": "#/$defs/colorValue" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["display", "body", "scale_px"],
+      "properties": {
+        "display": { "type": "string", "minLength": 1 },
+        "body": { "type": "string", "minLength": 1 },
+        "mono": { "type": "string", "minLength": 1 },
+        "scale_px": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["display", "body"],
+          "properties": {
+            "display": { "type": "number", "minimum": 20 },
+            "h1": { "type": "number", "minimum": 18 },
+            "h2": { "type": "number", "minimum": 15 },
+            "h3": { "type": "number", "minimum": 13 },
+            "body": { "type": "number", "minimum": 12 },
+            "small": { "type": "number", "minimum": 11 },
+            "caption": { "type": "number", "minimum": 10 }
+          }
+        }
+      }
+    },
+    "geometry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["spacing_base_px", "radii_px"],
+      "properties": {
+        "spacing_base_px": { "type": "number", "enum": [4, 8] },
+        "radii_px": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "number", "minimum": 0 }
+        },
+        "corner_shape": { "type": "string", "enum": ["round", "squircle"] },
+        "concentric_nesting": { "type": "boolean" },
+        "slide_margin_in": { "type": "number", "minimum": 0.4, "maximum": 1.5 },
+        "max_glass_layers_per_view": { "type": "integer", "minimum": 0, "maximum": 2 }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["forbid_transition_all", "require_reduced_motion"],
+      "properties": {
+        "scheme": { "type": "string", "minLength": 1 },
+        "signature": { "type": "string", "minLength": 1 },
+        "support_motions": {
+          "type": "array",
+          "maxItems": 3,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "forbid_transition_all": { "type": "boolean", "const": true },
+        "require_reduced_motion": { "type": "boolean", "const": true },
+        "require_reduced_transparency": { "type": "boolean" }
+      }
+    },
+    "ux_laws_applied": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "$defs": {
+    "colorValue": {
+      "type": "string",
+      "pattern": "^(#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6}|oklch\\(\\s*[0-9.]+%?\\s+[0-9.]+\\s+[0-9.]+(deg)?(\\s*/\\s*[0-9.]+%?)?\\s*\\))$",
+      "description": "Couleur au format #RGB, #RRGGBB ou oklch(L C H)."
+    }
+  }
+}
